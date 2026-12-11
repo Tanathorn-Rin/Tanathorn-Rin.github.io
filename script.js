@@ -1,6 +1,6 @@
 /* ============================================================
    Offensive Security Portfolio — interactions
-   - i18n: English / 日本語 / 繁體中文 (switch in header)
+   - i18n: English / 日本語 (switch in header)
    - persistent shell + client-side router (#view swaps)
    - boot/login sequence, interactive terminal, reveals, matrix, form, live progress
    Code-like tokens (commands, tool names, prompts, IPs) stay in English on purpose.
@@ -15,8 +15,8 @@
     ============================================================ */
     var LANG = 'en';
     try { LANG = localStorage.getItem('lang') || 'en'; } catch (e) {}
-    if (['en', 'ja', 'zh'].indexOf(LANG) === -1) LANG = 'en';
-    document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : LANG;
+    if (['en', 'ja'].indexOf(LANG) === -1) LANG = 'en';
+    document.documentElement.lang = LANG;
 
     /* ------------------------------------------------------------------
        HOW TO UPDATE  (see HOW-TO-UPDATE.md for step-by-step examples)
@@ -25,190 +25,173 @@
        • Translating is OPTIONAL. Untranslated text simply shows in English.
        • To translate one piece of text: tag the element with
          data-i18n="my.key" in the HTML, then add a line below:
-             'my.key': { ja: '日本語', zh: '繁體中文' }
+             'my.key': { ja: '日本語' }
          (no 'en' needed for page text — that comes from the HTML.)
        • Terminal command output is the TXT object further down (edit .en).
     ------------------------------------------------------------------ */
     var I18N = {
         // ---- nav + chrome ----
-        'nav.home':        { en: 'home',         ja: 'ホーム',         zh: '首頁' },
-        'nav.whoami':      { en: 'whoami',       ja: '自己紹介',       zh: '關於我' },
-        'nav.current_ops': { en: 'current_ops',  ja: '進行中の作戦',   zh: '進行中專案' },
-        'nav.learning':    { en: 'learning',     ja: '学習',           zh: '學習' },
-        'nav.progress':    { en: 'progress',     ja: '進捗',           zh: '進度' },
-        'nav.arsenal':     { en: 'arsenal',      ja: '武器庫',         zh: '工具庫' },
-        'nav.roadmap':     { en: 'roadmap',      ja: 'ロードマップ',   zh: '路線圖' },
-        'nav.contact':     { en: 'contact',      ja: '連絡先',         zh: '聯絡' },
-        'nav.blog':        { en: 'blog',         ja: 'ブログ',         zh: '部落格' },
-        'footer.echo':     { en: 'stay curious, stay ethical', ja: '好奇心を持ち、倫理を守れ', zh: '保持好奇，恪守道德' },
-        'footer.hint':     { en: 'switch pages',  ja: 'ページ切替',    zh: '切換頁面' },
+        'nav.home':        { en: 'home',         ja: 'ホーム' },
+        'nav.whoami':      { en: 'whoami',       ja: '自己紹介' },
+        'nav.current_ops': { en: 'current_ops',  ja: '進行中の作戦' },
+        'nav.learning':    { en: 'learning',     ja: '学習' },
+        'nav.progress':    { en: 'progress',     ja: '進捗' },
+        'nav.arsenal':     { en: 'arsenal',      ja: '武器庫' },
+        'nav.roadmap':     { en: 'roadmap',      ja: 'ロードマップ' },
+        'nav.contact':     { en: 'contact',      ja: '連絡先' },
+        'nav.blog':        { en: 'blog',         ja: 'ブログ' },
+        'footer.echo':     { en: 'stay curious, stay ethical', ja: '好奇心を持ち、倫理を守れ' },
+        'footer.hint':     { en: 'switch pages',  ja: 'ページ切替' },
         'footer.copy':     { en: 'built in the terminal. all exploits authorized.',
-                             ja: 'ターミナルで構築。全エクスプロイト承認済み。',
-                             zh: '於終端機打造。所有滲透測試皆經授權。' },
+                             ja: 'ターミナルで構築。全エクスプロイト承認済み。' },
 
         // ---- hero ----
         'hero.hint': {
             en: 'interactive shell — type <span class="accent">help</span> and hit <span class="accent">enter</span>, or use the menu above',
-            ja: '対話型シェル — <span class="accent">help</span> と入力して <span class="accent">enter</span>、または上のメニューから選択',
-            zh: '互動式終端 — 輸入 <span class="accent">help</span> 後按 <span class="accent">enter</span>，或使用上方選單'
+            ja: '対話型シェル — <span class="accent">help</span> と入力して <span class="accent">enter</span>、または上のメニューから選択'
         },
 
         // ---- section subtitles ----
-        'ops.sub':      { en: '// what I\'m working on right now', ja: '// 今取り組んでいること', zh: '// 我目前正在進行的工作' },
-        'arsenal.sub':  { en: '// tools &amp; tech',  ja: '// ツールと技術',     zh: '// 工具與技術' },
-        'roadmap.sub':  { en: '// certifications &amp; goals', ja: '// 資格と目標', zh: '// 證照與目標' },
-        'progress.sub': { en: '// live training stats', ja: '// リアルタイム学習統計', zh: '// 即時訓練數據' },
+        'ops.sub':      { en: '// what I\'m working on right now', ja: '// 今取り組んでいること' },
+        'arsenal.sub':  { en: '// tools &amp; tech',  ja: '// ツールと技術' },
+        'roadmap.sub':  { en: '// certifications &amp; goals', ja: '// 資格と目標' },
+        'progress.sub': { en: '// live training stats', ja: '// リアルタイム学習統計' },
 
         // ---- current ops (cards): status tags, the "progress" label, and per-op title/desc ----
-        'ops.done':     { ja: '✓ 完了',   zh: '✓ 完成' },
-        'ops.active':   { ja: '● 進行中', zh: '● 進行中' },
-        'ops.progress': { ja: '進捗',     zh: '進度' },
-        'ops.op1.title': { ja: 'HTB CJCA 対策', zh: 'HTB CJCA 準備' },
+        'ops.done':     { ja: '✓ 完了' },
+        'ops.active':   { ja: '● 進行中' },
+        'ops.progress': { ja: '進捗' },
+        'ops.op1.title': { ja: 'HTB CJCA 対策' },
         'ops.op1.desc': {
-            ja: 'HTB Certified Junior Cybersecurity Associate (HTB CJCA) は、受験者のセキュリティ評価スキルを問う実践重視の資格です。保有者は攻撃・防御の両面にわたる基礎的な技術力を示し、一般的な脆弱性の特定、基本的な（ポスト）エクスプロイト、潜在的なセキュリティ上の弱点の認識ができます。さらに SIEM を用いたセキュリティ監視、ネットワークトラフィックやログの分析、侵入検知も行えます。これらのハンズオン経験とハイブリッドなスキルセットにより、企業環境におけるセキュリティ課題の評価と報告が可能です。',
-            zh: 'HTB Certified Junior Cybersecurity Associate (HTB CJCA) 是一項高度實作導向的認證，評估考生的資安評估能力。持證者展現橫跨攻擊與防禦領域的基礎技術能力，能夠辨識常見漏洞、執行基本的（後）滲透，並察覺潛在的安全缺口。他們也能進行 SIEM 輔助的安全監控、分析網路流量與日誌，以及偵測入侵。憑藉這些實作經驗與混合技能組合，能在企業環境中評估並回報資安問題。'
+            ja: 'HTB Certified Junior Cybersecurity Associate (HTB CJCA) は、受験者のセキュリティ評価スキルを問う実践重視の資格です。保有者は攻撃・防御の両面にわたる基礎的な技術力を示し、一般的な脆弱性の特定、基本的な（ポスト）エクスプロイト、潜在的なセキュリティ上の弱点の認識ができます。さらに SIEM を用いたセキュリティ監視、ネットワークトラフィックやログの分析、侵入検知も行えます。これらのハンズオン経験とハイブリッドなスキルセットにより、企業環境におけるセキュリティ課題の評価と報告が可能です。'
         },
-        'ops.op2.title': { ja: 'Web アプリ診断ラボ', zh: 'Web 應用滲透實驗室' },
+        'ops.op2.title': { ja: 'Web アプリ診断ラボ' },
         'ops.op2.desc': {
-            ja: 'OWASP Top 10（SQLi・XSS・SSRF・IDOR）を含む、意図的に脆弱な Web アプリを構築。',
-            zh: '建立一個刻意設計含 OWASP Top 10（SQLi、XSS、SSRF、IDOR）漏洞的 Web 應用。'
+            ja: 'OWASP Top 10（SQLi・XSS・SSRF・IDOR）を含む、意図的に脆弱な Web アプリを構築。'
         },
-        'ops.op3.title': { ja: 'HTB Certified Offensive AI Expert 対策', zh: 'HTB Certified Offensive AI Expert 準備' },
+        'ops.op3.title': { ja: 'HTB Certified Offensive AI Expert 対策' },
         'ops.op3.desc': {
-            ja: 'HTB COAE は、Google と共同開発したカリキュラムに基づき、AI・ML システムの脆弱性の特定と悪用に関する知識を問う実践型資格です。保有者は敵対的機械学習、LLM のプロンプトインジェクションとジェイルブレイク、LLM 出力の悪用、AI アプリケーション・システムのセキュリティ、AI 防御、AI プライバシーの能力を示します。カリキュラムは Google の SAIF、OWASP ML Security Top 10、OWASP Agentic Top 10、OWASP Top 10 for LLM Applications 2025 に準拠しています。保有者はプロフェッショナルな AI レッドチーム評価を実施し、クライアント向けのレポートを作成できます。',
-            zh: 'HTB COAE 是一項實作型認證，依據與 Google 共同開發的課程，評估辨識與利用 AI 及 ML 系統漏洞的知識。持證者展現對抗式機器學習、LLM 提示注入與越獄、LLM 輸出利用、AI 應用與系統安全、AI 防禦及 AI 隱私等能力。課程對齊 Google 的 SAIF、OWASP ML Security Top 10、OWASP Agentic Top 10，以及 OWASP Top 10 for LLM Applications 2025。持證者也能執行專業的 AI 紅隊評估並撰寫可交付客戶的報告。'
+            ja: 'HTB COAE は、Google と共同開発したカリキュラムに基づき、AI・ML システムの脆弱性の特定と悪用に関する知識を問う実践型資格です。保有者は敵対的機械学習、LLM のプロンプトインジェクションとジェイルブレイク、LLM 出力の悪用、AI アプリケーション・システムのセキュリティ、AI 防御、AI プライバシーの能力を示します。カリキュラムは Google の SAIF、OWASP ML Security Top 10、OWASP Agentic Top 10、OWASP Top 10 for LLM Applications 2025 に準拠しています。保有者はプロフェッショナルな AI レッドチーム評価を実施し、クライアント向けのレポートを作成できます。'
         },
-        'ops.op4.title': { ja: '脆弱な Web アプリ演習', zh: '漏洞 Web 應用練習' },
+        'ops.op4.title': { ja: '脆弱な Web アプリ演習' },
         'ops.op4.desc': {
-            ja: '意図的に脆弱な Web アプリ（OWASP Juice Shop・DVWA・WebGoat）で実践演習を行い、OWASP Top 10 ——SQL インジェクション、XSS、CSRF、アクセス制御の不備、SSRF、安全でないデシリアライゼーション——を徹底的に練習。発見した内容と攻略記事はブログに反映。',
-            zh: '在刻意設計的漏洞 Web 應用（OWASP Juice Shop、DVWA、WebGoat）上進行實戰練習，鑽研 OWASP Top 10：SQL injection、XSS、CSRF、存取控制失效、SSRF 與不安全的反序列化。發現與攻略筆記都會放上部落格。'
+            ja: '意図的に脆弱な Web アプリ（OWASP Juice Shop・DVWA・WebGoat）で実践演習を行い、OWASP Top 10 ——SQL インジェクション、XSS、CSRF、アクセス制御の不備、SSRF、安全でないデシリアライゼーション——を徹底的に練習。発見した内容と攻略記事はブログに反映。'
         },
 
         // ---- about ----
         'about.bio1': {
             en: 'Hi, I\'m <span class="accent">Tanathorn</span> — a security enthusiast transitioning into offensive security. I spend my time on Hack The Box &amp; HTB Academy, breaking down web apps, and documenting everything I learn.',
-            ja: 'こんにちは、<span class="accent">Tanathorn</span> です — オフェンシブセキュリティを目指すセキュリティ愛好家です。Hack The Box と HTB Academy に没頭し、Web アプリを分解しながら学んだことをすべて記録しています。',
-            zh: '嗨，我是 <span class="accent">Tanathorn</span> — 一位正轉向攻擊性資安的資安愛好者。我泡在 Hack The Box 與 HTB Academy，拆解 Web 應用程式，並記錄學到的每一件事。'
+            ja: 'こんにちは、<span class="accent">Tanathorn</span> です — オフェンシブセキュリティを目指すセキュリティ愛好家です。Hack The Box と HTB Academy に没頭し、Web アプリを分解しながら学んだことをすべて記録しています。'
         },
         'about.bio2': {
             en: 'My objective is to become a professional penetration tester. I\'ve completed the <span class="accent">HTB CWES, CPTS, CJCA</span> learning paths and I\'m now working through the <span class="accent">HTB Certified Offensive AI Expert</span> path (exams + OSCP next). This website serves as my active lab notebook, documenting my attack strategies, ongoing research, and technical growth.',
-            ja: '目標はプロのペネトレーションテスターになることです。<span class="accent">HTB CWES・CPTS・CJCA</span> の学習パスを修了し、現在は <span class="accent">HTB Certified Offensive AI Expert</span> パスに取り組んでいます（試験と OSCP はこれから）。このサイトは私のラボノート — 攻撃手法・継続的なリサーチ・技術的な成長を記録しています。',
-            zh: '我的目標是成為專業滲透測試員。我已完成 <span class="accent">HTB CWES、CPTS、CJCA</span> 學習路線，目前正在進行 <span class="accent">HTB Certified Offensive AI Expert</span> 路線（考試與 OSCP 接下來）。這個網站是我的實驗筆記 — 記錄我的攻擊策略、持續研究與技術成長。'
+            ja: '目標はプロのペネトレーションテスターになることです。<span class="accent">HTB CWES・CPTS・CJCA</span> の学習パスを修了し、現在は <span class="accent">HTB Certified Offensive AI Expert</span> パスに取り組んでいます（試験と OSCP はこれから）。このサイトは私のラボノート — 攻撃手法・継続的なリサーチ・技術的な成長を記録しています。'
         },
-        'stat.boxes':    { en: 'boxes rooted',     ja: '攻略したマシン',   zh: '攻克的機器' },
-        'stat.ctfs':     { en: 'CTFs played',      ja: '参加した CTF',     zh: '參加的 CTF' },
-        'stat.writeups': { en: 'writeups',         ja: 'ライトアップ',     zh: '技術文章' },
-        'stat.certs':    { en: 'certs in progress',ja: '取得中の資格',     zh: '進行中的證照' },
+        'stat.boxes':    { en: 'boxes rooted',     ja: '攻略したマシン' },
+        'stat.ctfs':     { en: 'CTFs played',      ja: '参加した CTF' },
+        'stat.writeups': { en: 'writeups',         ja: 'ライトアップ' },
+        'stat.certs':    { en: 'certs in progress',ja: '取得中の資格' },
 
         // ---- ops ----
-        'op.active':   { en: '● ACTIVE',  ja: '● 進行中', zh: '● 進行中' },
-        'op.paused':   { en: '❚❚ PAUSED', ja: '❚❚ 一時停止', zh: '❚❚ 暫停' },
-        'op.progress': { en: 'progress',  ja: '進捗',     zh: '進度' },
-        'op.notes':    { en: '&gt; view notes', ja: '&gt; ノートを見る', zh: '&gt; 查看筆記' },
-        'op.repo':     { en: '&gt; view repo',  ja: '&gt; リポジトリを見る', zh: '&gt; 查看儲存庫' },
-        'op1.title':   { en: 'HTB Season Lab', ja: 'HTB シーズン・ラボ', zh: 'HTB 賽季實驗室' },
+        'op.active':   { en: '● ACTIVE',  ja: '● 進行中' },
+        'op.paused':   { en: '❚❚ PAUSED', ja: '❚❚ 一時停止' },
+        'op.progress': { en: 'progress',  ja: '進捗' },
+        'op.notes':    { en: '&gt; view notes', ja: '&gt; ノートを見る' },
+        'op.repo':     { en: '&gt; view repo',  ja: '&gt; リポジトリを見る' },
+        'op1.title':   { en: 'HTB Season Lab', ja: 'HTB シーズン・ラボ' },
         'op1.desc':    { en: 'Rooting weekly Hack The Box machines, documenting privilege-escalation paths and building a personal methodology cheatsheet.',
-                         ja: '毎週 Hack The Box のマシンを攻略し、権限昇格の手順を記録して、自分用の方法論チートシートを作成しています。',
-                         zh: '每週攻克 Hack The Box 機器，記錄提權路徑，並建立個人方法論小抄。' },
-        'op2.title':   { en: 'Web App Pentest Lab', ja: 'Web アプリ診断ラボ', zh: 'Web 應用滲透實驗' },
+                         ja: '毎週 Hack The Box のマシンを攻略し、権限昇格の手順を記録して、自分用の方法論チートシートを作成しています。' },
+        'op2.title':   { en: 'Web App Pentest Lab', ja: 'Web アプリ診断ラボ' },
         'op2.desc':    { en: 'Building a deliberately vulnerable web app + writing my own exploit scripts for OWASP Top 10 (SQLi, XSS, SSRF, IDOR).',
-                         ja: '意図的に脆弱な Web アプリを構築し、OWASP Top 10（SQLi、XSS、SSRF、IDOR）向けの自作エクスプロイトを書いています。',
-                         zh: '打造刻意設計的脆弱 Web 應用，並針對 OWASP Top 10（SQLi、XSS、SSRF、IDOR）撰寫自己的攻擊腳本。' },
-        'op3.title':   { en: 'Home AD Lab', ja: '自宅 AD ラボ', zh: '家用 AD 實驗' },
+                         ja: '意図的に脆弱な Web アプリを構築し、OWASP Top 10（SQLi、XSS、SSRF、IDOR）向けの自作エクスプロイトを書いています。' },
+        'op3.title':   { en: 'Home AD Lab', ja: '自宅 AD ラボ' },
         'op3.desc':    { en: 'Active Directory attack lab in VirtualBox — Kerberoasting, AS-REP roasting, lateral movement, and BloodHound mapping.',
-                         ja: 'VirtualBox 上の Active Directory 攻撃ラボ — Kerberoasting、AS-REP roasting、横展開、BloodHound マッピング。',
-                         zh: '在 VirtualBox 中的 Active Directory 攻擊實驗 — Kerberoasting、AS-REP roasting、橫向移動與 BloodHound 對應。' },
+                         ja: 'VirtualBox 上の Active Directory 攻撃ラボ — Kerberoasting、AS-REP roasting、横展開、BloodHound マッピング。' },
 
         // ---- learning modules + board ----
-        'mod.ad':      { en: 'Active Directory Enumeration &amp; Attacks', ja: 'Active Directory の列挙と攻撃', zh: 'Active Directory 列舉與攻擊' },
-        'mod.services':{ en: 'Attacking Common Services', ja: '一般的なサービスへの攻撃', zh: '攻擊常見服務' },
-        'mod.privesc': { en: 'Privilege Escalation — Linux &amp; Windows', ja: '権限昇格 — Linux と Windows', zh: '提權 — Linux 與 Windows' },
-        'mod.web':     { en: 'Web Attacks &amp; SQL Injection', ja: 'Web 攻撃と SQL インジェクション', zh: 'Web 攻擊與 SQL Injection' },
-        'mod.pivot':   { en: 'Pivoting, Tunneling &amp; Port Forwarding', ja: 'ピボット・トンネリング・ポート転送', zh: '樞紐跳板、隧道與通訊埠轉送' },
-        'mod.report':  { en: 'Documentation &amp; Reporting', ja: 'ドキュメント作成とレポート', zh: '文件撰寫與報告' },
-        'board.now':   { en: 'now',  ja: '進行中',   zh: '進行中' },
-        'board.next':  { en: 'next', ja: '次に',     zh: '接下來' },
-        'board.done':  { en: 'done', ja: '完了',     zh: '已完成' },
-        'board.now2':  { en: 'CPTS exam prep — full lab walkthroughs', ja: 'CPTS 試験対策 — ラボの完全攻略', zh: 'CPTS 考試準備 — 完整實驗演練' },
-        'board.done1': { en: 'Network Enumeration with Nmap', ja: 'Nmap によるネットワーク列挙', zh: '使用 Nmap 進行網路列舉' },
-        'board.done2': { en: 'Footprinting &amp; Password Attacks', ja: 'フットプリンティングとパスワード攻撃', zh: '足跡偵查與密碼攻擊' },
+        'mod.ad':      { en: 'Active Directory Enumeration &amp; Attacks', ja: 'Active Directory の列挙と攻撃' },
+        'mod.services':{ en: 'Attacking Common Services', ja: '一般的なサービスへの攻撃' },
+        'mod.privesc': { en: 'Privilege Escalation — Linux &amp; Windows', ja: '権限昇格 — Linux と Windows' },
+        'mod.web':     { en: 'Web Attacks &amp; SQL Injection', ja: 'Web 攻撃と SQL インジェクション' },
+        'mod.pivot':   { en: 'Pivoting, Tunneling &amp; Port Forwarding', ja: 'ピボット・トンネリング・ポート転送' },
+        'mod.report':  { en: 'Documentation &amp; Reporting', ja: 'ドキュメント作成とレポート' },
+        'board.now':   { en: 'now',  ja: '進行中' },
+        'board.next':  { en: 'next', ja: '次に' },
+        'board.done':  { en: 'done', ja: '完了' },
+        'board.now2':  { en: 'CPTS exam prep — full lab walkthroughs', ja: 'CPTS 試験対策 — ラボの完全攻略' },
+        'board.done1': { en: 'Network Enumeration with Nmap', ja: 'Nmap によるネットワーク列挙' },
+        'board.done2': { en: 'Footprinting &amp; Password Attacks', ja: 'フットプリンティングとパスワード攻撃' },
 
         // ---- arsenal categories ----
-        'ars.recon':   { en: 'recon &amp; scanning', ja: '偵察とスキャン', zh: '偵察與掃描' },
-        'ars.exploit': { en: 'exploitation', ja: 'エクスプロイト', zh: '漏洞利用' },
-        'ars.post':    { en: 'post-exploitation', ja: 'ポストエクスプロイト', zh: '後滲透' },
-        'ars.lang':    { en: 'languages &amp; os', ja: '言語と OS', zh: '語言與作業系統' },
+        'ars.recon':   { en: 'recon &amp; scanning', ja: '偵察とスキャン' },
+        'ars.exploit': { en: 'exploitation', ja: 'エクスプロイト' },
+        'ars.post':    { en: 'post-exploitation', ja: 'ポストエクスプロイト' },
+        'ars.lang':    { en: 'languages &amp; os', ja: '言語と OS' },
 
         // ---- roadmap ----
-        'rm.completed':  { en: '✓ COMPLETED', ja: '✓ 完了', zh: '✓ 已完成' },
-        'rm.inprogress': { en: '● IN PROGRESS', ja: '● 進行中', zh: '● 進行中' },
-        'rm.studied':    { en: '◐ COMPLETED — EXAM NEXT', ja: '◐ 修了 — 試験はこれから', zh: '◐ 已完成 — 尚未考試' },
-        'rm.planned':    { en: '○ PLANNED', ja: '○ 予定', zh: '○ 計畫中' },
-        'rm1.title': { en: 'HTB Academy — Foundational Modules', ja: 'HTB Academy — 基礎モジュール', zh: 'HTB Academy — 基礎模組' },
+        'rm.completed':  { en: '✓ COMPLETED', ja: '✓ 完了' },
+        'rm.inprogress': { en: '● IN PROGRESS', ja: '● 進行中' },
+        'rm.studied':    { en: '◐ COMPLETED — EXAM NEXT', ja: '◐ 修了 — 試験はこれから' },
+        'rm.planned':    { en: '○ PLANNED', ja: '○ 予定' },
+        'rm1.title': { en: 'HTB Academy — Foundational Modules', ja: 'HTB Academy — 基礎モジュール' },
         'rm1.desc':  { en: 'Getting started, network enumeration with Nmap, footprinting, and password attacks.',
-                       ja: '入門、Nmap によるネットワーク列挙、フットプリンティング、パスワード攻撃。',
-                       zh: '入門、使用 Nmap 進行網路列舉、足跡偵查與密碼攻擊。' },
+                       ja: '入門、Nmap によるネットワーク列挙、フットプリンティング、パスワード攻撃。' },
         'rm2.desc':  { en: 'Completed the HTB Academy Penetration Tester learning path — preparing for the hands-on exam.',
-                       ja: 'HTB Academy のペネトレーションテスター学習パスを修了 — 実技試験に向けて準備中。',
-                       zh: '完成 HTB Academy 滲透測試員學習路線 — 正在準備實作考試。' },
+                       ja: 'HTB Academy のペネトレーションテスター学習パスを修了 — 実技試験に向けて準備中。' },
         'rm3.desc':  { en: 'The big one. 24-hour hands-on exam. Goal for next year.',
-                       ja: '本命。24 時間の実技試験。来年の目標。',
-                       zh: '重頭戲。24 小時實作考試。明年的目標。' },
-        'rm4.title': { en: 'CRTP / Red Team Path', ja: 'CRTP / レッドチーム・パス', zh: 'CRTP / 紅隊路線' },
+                       ja: '本命。24 時間の実技試験。来年の目標。' },
+        'rm4.title': { en: 'CRTP / Red Team Path', ja: 'CRTP / レッドチーム・パス' },
         'rm4.desc':  { en: 'Active Directory &amp; red-team specialization after OSCP.',
-                       ja: 'OSCP 後に Active Directory とレッドチームを専門に。',
-                       zh: 'OSCP 之後專精 Active Directory 與紅隊。' },
+                       ja: 'OSCP 後に Active Directory とレッドチームを専門に。' },
 
         // ---- contact ----
         'contact.intro': { en: 'Open to CTF teams, study buddies, and junior pentest roles. Drop a message:',
-                           ja: 'CTF チーム、勉強仲間、ジュニアのペンテスト職に興味があります。メッセージをどうぞ：',
-                           zh: '歡迎 CTF 團隊、學習夥伴與初階滲透測試職缺。留個訊息給我：' },
-        'field.name':    { en: 'name',    ja: '名前',     zh: '名稱' },
-        'field.email':   { en: 'email',   ja: 'メール',   zh: '電子郵件' },
-        'field.message': { en: 'message', ja: 'メッセージ', zh: '訊息' },
-        'contact.send':  { en: '&gt; send transmission', ja: '&gt; 送信する', zh: '&gt; 送出訊息' },
-        'ph.name':       { en: 'enter your name', ja: '名前を入力', zh: '輸入你的名稱' },
-        'ph.message':    { en: 'type your message...', ja: 'メッセージを入力...', zh: '輸入你的訊息...' },
+                           ja: 'CTF チーム、勉強仲間、ジュニアのペンテスト職に興味があります。メッセージをどうぞ：' },
+        'field.name':    { en: 'name',    ja: '名前' },
+        'field.email':   { en: 'email',   ja: 'メール' },
+        'field.message': { en: 'message', ja: 'メッセージ' },
+        'contact.send':  { en: '&gt; send transmission', ja: '&gt; 送信する' },
+        'ph.name':       { en: 'enter your name', ja: '名前を入力' },
+        'ph.message':    { en: 'type your message...', ja: 'メッセージを入力...' },
 
         // ---- progress (rendered by JS) ----
-        'prog.liveFrom':     { en: 'live from', ja: 'ライブ取得元', zh: '即時來源' },
-        'prog.lastUpdated':  { en: 'last updated', ja: '最終更新', zh: '最後更新' },
-        'prog.modules':      { en: 'modules', ja: 'モジュール', zh: '模組' },
-        'prog.cubes':        { en: 'cubes', ja: 'キューブ', zh: 'cubes' },
-        'prog.recentModules':{ en: 'recent modules', ja: '最近のモジュール', zh: '最近的模組' },
-        'prog.labsSolved':   { en: 'labs solved', ja: '解いたラボ', zh: '已解實驗' },
-        'prog.webacademy':   { en: 'Web Security Academy labs', ja: 'Web Security Academy のラボ', zh: 'Web Security Academy 實驗' },
-        'prog.pathsDone':    { en: 'paths completed', ja: '修了パス', zh: '完成路線' },
-        'prog.kpiLabs':      { en: 'PortSwigger labs', ja: 'PortSwigger ラボ', zh: 'PortSwigger 實驗' },
-        'prog.kpiBoxes':     { en: 'HTB machines', ja: 'HTB マシン', zh: 'HTB 機器' },
-        'prog.kpiRank':      { en: 'HTB rank', ja: 'HTB ランク', zh: 'HTB 等級' },
-        'prog.learnPathsSub':{ en: 'HTB Academy job-role paths', ja: 'HTB Academy 職務別パス', zh: 'HTB Academy 職務路線' },
-        'prog.topicsDone':   { en: 'topics 100%', ja: '完了トピック', zh: '完成主題' },
-        'prog.byTopic':      { en: 'labs by topic', ja: 'トピック別ラボ', zh: '依主題分類' },
-        'prog.syncing':      { en: 'syncing stats…', ja: '統計を同期中…', zh: '同步數據中…' },
+        'prog.liveFrom':     { en: 'live from', ja: 'ライブ取得元' },
+        'prog.lastUpdated':  { en: 'last updated', ja: '最終更新' },
+        'prog.modules':      { en: 'modules', ja: 'モジュール' },
+        'prog.cubes':        { en: 'cubes', ja: 'キューブ' },
+        'prog.recentModules':{ en: 'recent modules', ja: '最近のモジュール' },
+        'prog.labsSolved':   { en: 'labs solved', ja: '解いたラボ' },
+        'prog.webacademy':   { en: 'Web Security Academy labs', ja: 'Web Security Academy のラボ' },
+        'prog.pathsDone':    { en: 'paths completed', ja: '修了パス' },
+        'prog.kpiLabs':      { en: 'PortSwigger labs', ja: 'PortSwigger ラボ' },
+        'prog.kpiBoxes':     { en: 'HTB machines', ja: 'HTB マシン' },
+        'prog.kpiRank':      { en: 'HTB rank', ja: 'HTB ランク' },
+        'prog.learnPathsSub':{ en: 'HTB Academy job-role paths', ja: 'HTB Academy 職務別パス' },
+        'prog.topicsDone':   { en: 'topics 100%', ja: '完了トピック' },
+        'prog.byTopic':      { en: 'labs by topic', ja: 'トピック別ラボ' },
+        'prog.syncing':      { en: 'syncing stats…', ja: '統計を同期中…' },
         'prog.loadFail':     { en: 'could not load <span class="accent">data/progress.json</span>. serve over http (not file://).',
-                               ja: '<span class="accent">data/progress.json</span> を読み込めませんでした。http で配信してください（file:// 不可）。',
-                               zh: '無法載入 <span class="accent">data/progress.json</span>。請以 http 提供（非 file://）。' },
+                               ja: '<span class="accent">data/progress.json</span> を読み込めませんでした。http で配信してください（file:// 不可）。' },
 
         // ---- terminal dynamic ----
-        'term.notfound':  { en: 'command not found: ', ja: 'コマンドが見つかりません: ', zh: '找不到指令：' },
-        'term.typehelp':  { en: 'type <span class="accent">help</span> for commands', ja: '<span class="accent">help</span> でコマンド一覧', zh: '輸入 <span class="accent">help</span> 查看指令' },
-        'term.opening':   { en: 'opening', ja: '開いています', zh: '正在開啟' },
-        'term.unknownsec':{ en: 'unknown section: ', ja: '不明なセクション: ', zh: '未知區段：' },
-        'term.sudo':      { en: 'nice try — visitor has no root here 😏', ja: 'いい試みだ — 訪問者に root 権限はない 😏', zh: '想得美 — 訪客在這裡沒有 root 權限 😏' },
-        'term.exit':      { en: 'connection kept alive. you can\'t leave that easily ;)', ja: '接続は維持されている。そう簡単には抜け出せない ;)', zh: '連線仍保持。你沒那麼容易離開 ;)' },
-        'term.target':    { en: 'target acquired', ja: 'ターゲット捕捉', zh: '已鎖定目標' },
-        'term.logged':    { en: 'you\'re already being logged.', ja: 'すでに記録されている。', zh: '你已被記錄。' },
-        'term.try':       { en: 'try', ja: '試せ', zh: '試試' },
-        'boot.watched':   { en: 'you are being watched.', ja: '監視されている。', zh: '你正被監視。' },
-        'boot.granted':   { en: '⚠  ACCESS GRANTED  ⚠', ja: '⚠  アクセス許可  ⚠', zh: '⚠  存取已授權  ⚠' }
+        'term.notfound':  { en: 'command not found: ', ja: 'コマンドが見つかりません: ' },
+        'term.typehelp':  { en: 'type <span class="accent">help</span> for commands', ja: '<span class="accent">help</span> でコマンド一覧' },
+        'term.opening':   { en: 'opening', ja: '開いています' },
+        'term.unknownsec':{ en: 'unknown section: ', ja: '不明なセクション: ' },
+        'term.sudo':      { en: 'nice try — visitor has no root here 😏', ja: 'いい試みだ — 訪問者に root 権限はない 😏' },
+        'term.exit':      { en: 'connection kept alive. you can\'t leave that easily ;)', ja: '接続は維持されている。そう簡単には抜け出せない ;)' },
+        'term.target':    { en: 'target acquired', ja: 'ターゲット捕捉' },
+        'term.logged':    { en: 'you\'re already being logged.', ja: 'すでに記録されている。' },
+        'term.try':       { en: 'try', ja: '試せ' },
+        'boot.watched':   { en: 'you are being watched.', ja: '監視されている。' },
+        'boot.granted':   { en: '⚠  ACCESS GRANTED  ⚠', ja: '⚠  アクセス許可  ⚠' }
     };
     function t(key) {
         var e = I18N[key];
         if (!e) return key;
         return e[LANG] || e.en || key;
     }
-    // English = whatever is written in the HTML (the source of truth). For ja/zh we
+    // English = whatever is written in the HTML (the source of truth). For ja we
     // overlay a translation IF one exists; otherwise the English text stays. So you can
     // add/edit English freely and translating is always optional.
     function applyI18n(root) {
@@ -242,7 +225,7 @@
         ['blog.html', 'blog'],
         ['contact.html', 'contact']
     ];
-    var LANGS = [['en', 'EN', 'English'], ['ja', '日本語', '日本語'], ['zh', '繁中', '繁體中文']];
+    var LANGS = [['en', 'EN', 'English'], ['ja', '日本語', '日本語']];
 
     function buildChrome() {
         var navLinks = NAV_ITEMS.map(function (it) {
@@ -480,31 +463,13 @@
                 '  <span class="key">trace</span> ....... 訪問者（あなた）を解析',
                 '  <span class="muted">その他:</span> ls · date · echo · clear · history · sudo',
                 '<span class="muted">ヒント:</span> goto ops <span class="muted">でそのページを開く。</span>'
-            ],
-            zh: [
-                '<span class="accent">可用指令</span>',
-                '  <span class="key">help</span> ........ 這份選單',
-                '  <span class="key">whoami</span> ...... 身分',
-                '  <span class="key">about</span> ....... 背景 / 簡介',
-                '  <span class="key">ops</span> ......... 進行中專案',
-                '  <span class="key">learning</span> .... 我正在學的東西',
-                '  <span class="key">progress</span> .... 即時訓練數據',
-                '  <span class="key">skills</span> ...... 工具與技術',
-                '  <span class="key">certs</span> ....... 證照路線圖',
-                '  <span class="key">blog</span> ........ 筆記與研究',
-                '  <span class="key">contact</span> ..... 如何聯絡我',
-                '  <span class="key">trace</span> ....... 對訪客（你）取得指紋',
-                '  <span class="muted">其他:</span> ls · date · echo · clear · history · sudo',
-                '<span class="muted">提示：輸入</span> goto ops <span class="muted">開啟該頁。</span>'
             ]
         },
         WHOAMI: {
             en: ['tanathorn <span class="muted">::</span> offensive security / penetration tester',
                  '<span class="muted">Finished CWES, CPTS &amp; CJCA — now on HTB Certified Offensive AI Expert. I break web apps, AD, and boxes for sport.</span>'],
             ja: ['tanathorn <span class="muted">::</span> オフェンシブセキュリティ / ペネトレーションテスター',
-                 '<span class="muted">CWES・CPTS・CJCA 修了 — 現在は HTB Certified Offensive AI Expert。Web アプリ、AD、マシンを趣味で攻略中。</span>'],
-            zh: ['tanathorn <span class="muted">::</span> 攻擊性資安 / 滲透測試員',
-                 '<span class="muted">完成 CWES、CPTS 與 CJCA — 目前正攻 HTB Certified Offensive AI Expert。把破解 Web 應用、AD 與機器當興趣。</span>']
+                 '<span class="muted">CWES・CPTS・CJCA 修了 — 現在は HTB Certified Offensive AI Expert。Web アプリ、AD、マシンを趣味で攻略中。</span>']
         },
         ABOUT: {
             en: ['<span class="muted">$ cat about.txt</span>',
@@ -516,12 +481,7 @@
                  'オフェンシブセキュリティを目指すセキュリティ愛好家。',
                  'Hack The Box と HTB Academy に没頭し、Web アプリを分解して、',
                  '全エクスプロイトを記録。CJCA パス修了 — 現在 Offensive AI Expert &rarr; OSCP。',
-                 '<span class="muted">&rarr; 実行</span> goto about'],
-            zh: ['<span class="muted">$ cat about.txt</span>',
-                 '正轉向攻擊性資安的資安愛好者。',
-                 '我泡在 Hack The Box 與 HTB Academy，拆解 Web 應用，',
-                 '並記錄每個漏洞利用。CJCA 路線完成 — 目前 Offensive AI Expert &rarr; OSCP。',
-                 '<span class="muted">&rarr; 執行</span> goto about']
+                 '<span class="muted">&rarr; 実行</span> goto about']
         },
         OPS: {
             en: ['<span class="accent">CURRENT OPERATIONS</span> <span class="muted">// what I\'m on right now</span>',
@@ -533,12 +493,7 @@
                  '<span class="ok">●</span> OP-001  HTB シーズン・ラボ      <span class="muted">[進行中]</span>  65%',
                  '<span class="ok">●</span> OP-002  Web アプリ診断ラボ      <span class="muted">[進行中]</span>  40%',
                  '<span style="color:var(--amber)">❚❚</span> OP-003  自宅 AD ラボ           <span class="muted">[一時停止]</span>  25%',
-                 '<span class="muted">&rarr; 実行</span> goto ops'],
-            zh: ['<span class="accent">進行中專案</span> <span class="muted">// 我現在在做的事</span>',
-                 '<span class="ok">●</span> OP-001  HTB 賽季實驗室          <span class="muted">[進行中]</span>  65%',
-                 '<span class="ok">●</span> OP-002  Web 應用滲透實驗        <span class="muted">[進行中]</span>  40%',
-                 '<span style="color:var(--amber)">❚❚</span> OP-003  家用 AD 實驗           <span class="muted">[暫停]</span>  25%',
-                 '<span class="muted">&rarr; 執行</span> goto ops']
+                 '<span class="muted">&rarr; 実行</span> goto ops']
         },
         LEARNING: {
             en: ['<span class="accent">LEARNING</span> <span class="muted">// HTB Academy · CWES + CPTS + CJCA · COAE</span>',
@@ -552,13 +507,7 @@
                  'HTB CPTS — ペネトレーションテスター ... 100%',
                  'HTB CJCA — ジュニア・サイバーセキュリティ ... 100%',
                  'HTB COAE — オフェンシブ AI エキスパート ... 0%',
-                 '<span class="muted">&rarr; 実行</span> goto learning'],
-            zh: ['<span class="accent">學習中</span> <span class="muted">// HTB Academy · CWES + CPTS + CJCA · COAE</span>',
-                 'HTB CWES — Web 漏洞利用 .......... 100%',
-                 'HTB CPTS — 滲透測試員 ............. 100%',
-                 'HTB CJCA — 初級資安 .............. 100%',
-                 'HTB COAE — 攻擊性 AI 專家 ......... 0%',
-                 '<span class="muted">&rarr; 執行</span> goto learning']
+                 '<span class="muted">&rarr; 実行</span> goto learning']
         },
         SKILLS: {
             en: ['<span class="accent">ARSENAL</span>',
@@ -572,13 +521,7 @@
                  '攻撃      metasploit burp sqlmap hydra john hashcat',
                  'ポスト    mimikatz bloodhound impacket linpeas winpeas',
                  '言語/OS   python bash powershell kali c',
-                 '<span class="muted">&rarr; 実行</span> goto arsenal'],
-            zh: ['<span class="accent">工具庫</span>',
-                 '偵察      nmap masscan gobuster ffuf amass nuclei',
-                 '利用      metasploit burp sqlmap hydra john hashcat',
-                 '後滲透    mimikatz bloodhound impacket linpeas winpeas',
-                 '語言/OS   python bash powershell kali c',
-                 '<span class="muted">&rarr; 執行</span> goto arsenal']
+                 '<span class="muted">&rarr; 実行</span> goto arsenal']
         },
         CERTS: {
             en: ['<span class="accent">ROADMAP</span>',
@@ -596,15 +539,7 @@
                  '<span class="accent">[●]</span> HTB CPTS — パス修了・試験はこれから',
                  '<span class="muted">[ ]</span> OSCP — 予定',
                  '<span class="muted">[ ]</span> CRTP / レッドチーム — 予定',
-                 '<span class="muted">&rarr; 実行</span> goto certs'],
-            zh: ['<span class="accent">路線圖</span>',
-                 '<span class="ok">[✓]</span> HTB Academy — 基礎模組',
-                 '<span class="accent">[●]</span> HTB COAE — 攻擊性 AI 專家，進行中',
-                 '<span class="accent">[●]</span> HTB CJCA — 路線完成・尚未考試',
-                 '<span class="accent">[●]</span> HTB CPTS — 路線完成・尚未考試',
-                 '<span class="muted">[ ]</span> OSCP — 計畫中',
-                 '<span class="muted">[ ]</span> CRTP / 紅隊 — 計畫中',
-                 '<span class="muted">&rarr; 執行</span> goto certs']
+                 '<span class="muted">&rarr; 実行</span> goto certs']
         },
         CONTACT: {
             en: ['<span class="muted">$ ./contact.sh</span>',
@@ -616,12 +551,7 @@
                  'メール  <a href="mailto:so.tanathorn@gmail.com">so.tanathorn@gmail.com</a>',
                  'github  <a href="https://github.com/Tanathorn-Rin" target="_blank" rel="noopener">@Tanathorn-Rin</a>',
                  '状態    <span class="ok">CTF・コラボ募集中</span>',
-                 '<span class="muted">&rarr; 実行</span> goto contact'],
-            zh: ['<span class="muted">$ ./contact.sh</span>',
-                 'email   <a href="mailto:so.tanathorn@gmail.com">so.tanathorn@gmail.com</a>',
-                 'github  <a href="https://github.com/Tanathorn-Rin" target="_blank" rel="noopener">@Tanathorn-Rin</a>',
-                 '狀態    <span class="ok">歡迎 CTF 與合作</span>',
-                 '<span class="muted">&rarr; 執行</span> goto contact']
+                 '<span class="muted">&rarr; 実行</span> goto contact']
         },
         BLOG: {
             en: ['<span class="accent">BLOG</span> <span class="muted">// write-ups &amp; notes</span>',
@@ -633,12 +563,7 @@
                  '<span class="ok">[HTB]</span> Cap ........................ easy · linux',
                  '<span class="accent">[CTF]</span> picoCTF — more cookies',
                  '<span style="color:#ffb000">[NOTES]</span> XSS の仕組み',
-                 '<span class="muted">&rarr; 実行</span> goto blog'],
-            zh: ['<span class="accent">部落格</span> <span class="muted">// 技術文章與筆記</span>',
-                 '<span class="ok">[HTB]</span> Cap ........................ easy · linux',
-                 '<span class="accent">[CTF]</span> picoCTF — more cookies',
-                 '<span style="color:#ffb000">[NOTES]</span> XSS 的運作原理',
-                 '<span class="muted">&rarr; 執行</span> goto blog']
+                 '<span class="muted">&rarr; 実行</span> goto blog']
         },
         SECRETS: {
             en: ['<span class="muted"># .secrets — you actually looked. respect.</span>',
@@ -652,18 +577,11 @@
                  '掘り続ける。それが君なら、きっと気が合う。',
                  '<span class="accent">採用・チーム作り？</span> ジュニアのペンテスト職、CTF チーム、',
                  'コラボ歓迎です &rarr; <a href="mailto:so.tanathorn@gmail.com">so.tanathorn@gmail.com</a>',
-                 '<span class="ok">// 好奇心を持ち、倫理を守れ。</span>'],
-            zh: ['<span class="muted"># .secrets — 你真的找到了。佩服。</span>',
-                 '這種好奇心正是這份工作的本質：讀原始碼、戳輸入、',
-                 '持續挖掘。如果這就是你，我們一定合得來。',
-                 '<span class="accent">在招人或組隊？</span> 我開放初級滲透測試職缺、CTF 隊伍與合作，',
-                 '歡迎聯絡 &rarr; <a href="mailto:so.tanathorn@gmail.com">so.tanathorn@gmail.com</a>',
-                 '<span class="ok">// 保持好奇，恪守道德。</span>']
+                 '<span class="ok">// 好奇心を持ち、倫理を守れ。</span>']
         },
         LS: {
             en: ['<span class="accent">about.txt</span>   <span class="accent">ops/</span>   <span class="accent">learning/</span>   <span class="accent">progress/</span>   <span class="accent">arsenal/</span>   <span class="accent">roadmap/</span>   <span class="accent">blog/</span>   <span class="accent">contact.sh</span>'],
-            ja: ['<span class="accent">about.txt</span>   <span class="accent">ops/</span>   <span class="accent">learning/</span>   <span class="accent">progress/</span>   <span class="accent">arsenal/</span>   <span class="accent">roadmap/</span>   <span class="accent">blog/</span>   <span class="accent">contact.sh</span>'],
-            zh: ['<span class="accent">about.txt</span>   <span class="accent">ops/</span>   <span class="accent">learning/</span>   <span class="accent">progress/</span>   <span class="accent">arsenal/</span>   <span class="accent">roadmap/</span>   <span class="accent">blog/</span>   <span class="accent">contact.sh</span>']
+            ja: ['<span class="accent">about.txt</span>   <span class="accent">ops/</span>   <span class="accent">learning/</span>   <span class="accent">progress/</span>   <span class="accent">arsenal/</span>   <span class="accent">roadmap/</span>   <span class="accent">blog/</span>   <span class="accent">contact.sh</span>']
         }
     };
     function L(name) { return TXT[name][LANG] || TXT[name].en; }
@@ -1057,98 +975,79 @@
     var TOOL_INFO = {
         'nmap': {
             en: 'Network mapper. Scans hosts for open ports, running services, version info, and OS fingerprints — usually the first recon step.',
-            ja: 'ネットワークマッパー。ホストの開放ポート・稼働中のサービス・バージョン情報・OSフィンガープリントをスキャンする。偵察の最初のステップとして使うことが多い。',
-            zh: '網路掃描器。掃描主機的開放埠、執行中的服務、版本資訊與作業系統指紋，通常是偵查的第一步。'
+            ja: 'ネットワークマッパー。ホストの開放ポート・稼働中のサービス・バージョン情報・OSフィンガープリントをスキャンする。偵察の最初のステップとして使うことが多い。'
         },
         'gobuster': {
             en: 'Brute-forces hidden web directories, files, DNS subdomains, and virtual hosts using wordlists.',
-            ja: 'ワードリストを使い、隠れたWebディレクトリ・ファイル・DNSサブドメイン・バーチャルホストを総当たりで探し出す。',
-            zh: '使用字典檔暴力列舉隱藏的網頁目錄、檔案、DNS 子網域與虛擬主機。'
+            ja: 'ワードリストを使い、隠れたWebディレクトリ・ファイル・DNSサブドメイン・バーチャルホストを総当たりで探し出す。'
         },
         'ffuf': {
             en: '"Fuzz Faster U Fool" — a fast web fuzzer for finding directories, parameters, and vhosts.',
-            ja: '「Fuzz Faster U Fool」。ディレクトリ・パラメータ・vhostを高速に探索するWebファザー。',
-            zh: '「Fuzz Faster U Fool」——快速的網頁模糊測試工具，用於尋找目錄、參數與虛擬主機。'
+            ja: '「Fuzz Faster U Fool」。ディレクトリ・パラメータ・vhostを高速に探索するWebファザー。'
         },
         'amass': {
             en: 'Maps an organization’s external attack surface through deep DNS enumeration and OSINT.',
-            ja: '深いDNS列挙とOSINTにより、組織の外部攻撃面をマッピングする。',
-            zh: '透過深度 DNS 列舉與 OSINT，繪製組織的外部攻擊面。'
+            ja: '深いDNS列挙とOSINTにより、組織の外部攻撃面をマッピングする。'
         },
         'burp suite': {
             en: 'Intercepting web proxy. Inspect, modify, and replay HTTP(S) traffic — the core tool for web app testing.',
-            ja: '中間者型のWebプロキシ。HTTP(S)通信を傍受・改ざん・再送できる、Webアプリ診断の中核ツール。',
-            zh: '攔截式網頁代理。可檢視、修改並重送 HTTP(S) 流量，是網頁應用測試的核心工具。'
+            ja: '中間者型のWebプロキシ。HTTP(S)通信を傍受・改ざん・再送できる、Webアプリ診断の中核ツール。'
         },
         'metasploit': {
             en: 'Exploitation framework with a large library of exploits, payloads, and post-exploitation modules.',
-            ja: '多数のエクスプロイト・ペイロード・ポストエクスプロイトモジュールを備えた攻撃フレームワーク。',
-            zh: '攻擊框架，內建大量的漏洞利用、酬載與後滲透模組。'
+            ja: '多数のエクスプロイト・ペイロード・ポストエクスプロイトモジュールを備えた攻撃フレームワーク。'
         },
         'sqlmap': {
             en: 'Automates detecting and exploiting SQL injection to dump databases and pop shells.',
-            ja: 'SQLインジェクションの検出と悪用を自動化し、データベースのダンプやシェル奪取を行う。',
-            zh: '自動化偵測與利用 SQL injection，可傾印資料庫並取得 shell。'
+            ja: 'SQLインジェクションの検出と悪用を自動化し、データベースのダンプやシェル奪取を行う。'
         },
         'hydra': {
             en: 'Fast network login brute-forcer supporting SSH, FTP, HTTP, RDP, and many other protocols.',
-            ja: 'SSH・FTP・HTTP・RDPなど多数のプロトコルに対応した高速ログイン総当たりツール。',
-            zh: '快速的網路登入暴力破解工具，支援 SSH、FTP、HTTP、RDP 等多種協定。'
+            ja: 'SSH・FTP・HTTP・RDPなど多数のプロトコルに対応した高速ログイン総当たりツール。'
         },
         'john': {
             en: 'John the Ripper — offline password-hash cracker using dictionary and rule-based attacks.',
-            ja: 'John the Ripper。辞書攻撃とルールベース攻撃を使うオフラインのパスワードハッシュ解析ツール。',
-            zh: 'John the Ripper——使用字典與規則攻擊的離線密碼雜湊破解工具。'
+            ja: 'John the Ripper。辞書攻撃とルールベース攻撃を使うオフラインのパスワードハッシュ解析ツール。'
         },
         'hashcat': {
             en: 'GPU-accelerated password cracker — recovers hashes at high speed across many algorithms.',
-            ja: 'GPUを活用したパスワード解析ツール。多数のアルゴリズムのハッシュを高速にクラックする。',
-            zh: 'GPU 加速的密碼破解工具，可高速破解多種演算法的雜湊。'
+            ja: 'GPUを活用したパスワード解析ツール。多数のアルゴリズムのハッシュを高速にクラックする。'
         },
         'linpeas': {
             en: 'Linux Privilege Escalation Awesome Script — enumerates a Linux host for privesc paths.',
-            ja: 'Linux Privilege Escalation Awesome Script。Linuxホストの権限昇格経路を列挙する。',
-            zh: 'Linux Privilege Escalation Awesome Script——列舉 Linux 主機的提權路徑。'
+            ja: 'Linux Privilege Escalation Awesome Script。Linuxホストの権限昇格経路を列挙する。'
         },
         'winpeas': {
             en: 'The Windows counterpart of linpeas — hunts for Windows privilege-escalation vectors.',
-            ja: 'linpeasのWindows版。Windowsの権限昇格の糸口を探し出す。',
-            zh: 'linpeas 的 Windows 版本——搜尋 Windows 的提權途徑。'
+            ja: 'linpeasのWindows版。Windowsの権限昇格の糸口を探し出す。'
         },
         'bloodhound': {
             en: 'Maps Active Directory relationships as a graph to reveal hidden attack paths to Domain Admin.',
-            ja: 'Active Directoryの関係性をグラフ化し、Domain Adminへの隠れた攻撃経路を可視化する。',
-            zh: '將 Active Directory 的關係繪製成圖，揭露通往 Domain Admin 的隱藏攻擊路徑。'
+            ja: 'Active Directoryの関係性をグラフ化し、Domain Adminへの隠れた攻撃経路を可視化する。'
         },
         'mimikatz': {
             en: 'Extracts plaintext passwords, hashes, and Kerberos tickets straight from Windows memory.',
-            ja: 'Windowsのメモリから平文パスワード・ハッシュ・Kerberosチケットを抽出する。',
-            zh: '直接從 Windows 記憶體中擷取明文密碼、雜湊與 Kerberos 票證。'
+            ja: 'Windowsのメモリから平文パスワード・ハッシュ・Kerberosチケットを抽出する。'
         },
         'kali linux': {
             en: 'Debian-based distro preloaded with hundreds of pentesting and forensics tools.',
-            ja: '数百ものペンテスト・フォレンジックツールを標準搭載したDebianベースのディストリビューション。',
-            zh: '以 Debian 為基礎的發行版，預載數百種滲透測試與鑑識工具。'
+            ja: '数百ものペンテスト・フォレンジックツールを標準搭載したDebianベースのディストリビューション。'
         },
         'python': {
             en: 'Go-to scripting language for writing exploits, automation, and custom tooling.',
-            ja: 'エクスプロイト作成・自動化・ツール開発に使われる定番のスクリプト言語。',
-            zh: '撰寫漏洞利用、自動化與自製工具的首選腳本語言。'
+            ja: 'エクスプロイト作成・自動化・ツール開発に使われる定番のスクリプト言語。'
         },
         'bash': {
             en: 'Unix shell for scripting, automation, and chaining tools together on Linux.',
-            ja: 'スクリプト作成や自動化、Linux上でのツール連携に使うUnixシェル。',
-            zh: '用於腳本撰寫、自動化以及在 Linux 上串接工具的 Unix shell。'
+            ja: 'スクリプト作成や自動化、Linux上でのツール連携に使うUnixシェル。'
         },
         'powershell': {
             en: 'Windows scripting shell — heavily used for AD enumeration and post-exploitation.',
-            ja: 'Windowsのスクリプトシェル。AD列挙やポストエクスプロイトで多用される。',
-            zh: 'Windows 的腳本 shell——常用於 AD 列舉與後滲透。'
+            ja: 'Windowsのスクリプトシェル。AD列挙やポストエクスプロイトで多用される。'
         },
         'c': {
             en: 'Low-level language for understanding memory, writing exploits, and crafting shellcode.',
-            ja: 'メモリの理解、エクスプロイトやシェルコードの作成に使う低水準言語。',
-            zh: '低階語言，用於理解記憶體、撰寫漏洞利用與 shellcode。'
+            ja: 'メモリの理解、エクスプロイトやシェルコードの作成に使う低水準言語。'
         }
     };
 
