@@ -2,7 +2,8 @@
    Offensive Security Portfolio — interactions
    - i18n: English / 日本語 (switch in header)
    - persistent shell + client-side router (#view swaps)
-   - boot/login sequence, interactive terminal, reveals, matrix, form, live progress
+   - boot/login sequence, interactive terminal, section entrances, form, live progress
+   - home: PortSwigger sculpture (js/sculpture.js loads three.js, home view only)
    Code-like tokens (commands, tool names, prompts, IPs) stay in English on purpose.
 ============================================================ */
 (function () {
@@ -233,27 +234,24 @@
         }).join('');
         var curLang = LANGS.filter(function (l) { return l[0] === LANG; })[0] || LANGS[0];
         var langOpts = LANGS.map(function (l) {
-            return '<li><button class="lang-opt' + (l[0] === LANG ? ' active' : '') + '" data-lang="' + l[0] + '">' + l[2] + '</button></li>';
+            return '<li><button class="lang-opt' + (l[0] === LANG ? ' active' : '') + '" data-lang="' + l[0] + '" lang="' + l[0] + '">' + l[2] + '</button></li>';
         }).join('');
         var langSelect = '<div class="lang-select" id="lang-select">' +
             '<button class="lang-current" aria-haspopup="true" aria-expanded="false">[ <span class="lang-label">' + curLang[1] + '</span> <span class="lang-caret">▾</span> ]</button>' +
             '<ul class="lang-menu">' + langOpts + '</ul></div>';
-        var bg = '<canvas id="matrix"></canvas><div class="scanlines"></div>' +
-            '<div class="noise"></div><div class="crt"></div>' +
-            '<div class="glitch-overlay" aria-hidden="true"></div>';
-        var header = '<header class="site-header"><nav class="navbar"><div class="container nav-inner">' +
+        var header = '<header class="site-header"><nav class="navbar"><div class="nav-inner">' +
             '<a href="index.html" class="logo"><span class="logo-prompt">root@tanathorn</span>:<span class="logo-path">~</span>$</a>' +
             '<div class="nav-right">' +
-            '<ul class="nav-links">' + navLinks + '</ul>' +
+            '<ul class="nav-links" id="nav-links">' + navLinks + '</ul>' +
             langSelect +
-            '<button class="nav-toggle" aria-label="Toggle navigation">[ ::: ]</button>' +
+            '<button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">[ ::: ]</button>' +
             '</div></div></nav></header>';
-        var footer = '<footer class="footer"><div class="container footer-inner">' +
+        var footer = '<footer class="footer"><div class="footer-inner">' +
             '<p class="footer-line"><span class="muted">$</span> echo "' + t('footer.echo') + '" <span class="cursor">█</span></p>' +
             '<p class="footer-hint"><span class="kbd">←</span> <span class="kbd">→</span> ' + t('footer.hint') + '</p>' +
             '<p class="footer-copy">&copy; <span id="year"></span> tanathorn // ' + t('footer.copy') + '</p>' +
             '</div></footer>';
-        document.body.insertAdjacentHTML('afterbegin', bg + header);
+        document.body.insertAdjacentHTML('afterbegin', header);
         document.body.insertAdjacentHTML('beforeend', footer);
         var y = document.getElementById('year');
         if (y) y.textContent = new Date().getFullYear();
@@ -261,8 +259,9 @@
         var toggle = document.querySelector('.nav-toggle');
         var links = document.querySelector('.nav-links');
         if (toggle && links) {
-            toggle.addEventListener('click', function () { links.classList.toggle('open'); });
-            links.addEventListener('click', function (e) { if (e.target.closest('a')) links.classList.remove('open'); });
+            var setOpen = function (open) { links.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); };
+            toggle.addEventListener('click', function () { setOpen(!links.classList.contains('open')); });
+            links.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
         }
         // language dropdown → open/close, then save + reload on select
         var langSel = document.getElementById('lang-select');
@@ -289,7 +288,9 @@
         var page = location.pathname.split('/').pop() || 'index.html';
         if (/\/posts\//.test(location.pathname)) page = 'blog.html'; // post pages keep "blog" highlighted
         document.querySelectorAll('.nav-links a').forEach(function (a) {
-            a.classList.toggle('active', a.getAttribute('href') === page);
+            var on = a.getAttribute('href') === page;
+            a.classList.toggle('active', on);
+            if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
     }
 
@@ -308,6 +309,7 @@
             var nv = doc.getElementById('view');
             var title = doc.querySelector('title');
             setTimeout(function () {
+                leaveView();
                 view.innerHTML = nv ? nv.innerHTML : '';
                 if (title) document.title = title.textContent;
                 if (push) history.pushState({ url: url }, '', url);
@@ -351,25 +353,97 @@
     }
 
     /* ============================================================
-       REVEAL + COUNTERS
+       VIEW LIFECYCLE — whatever a view sets up (the sculpture's WebGL
+       context, observers) registers a cleanup; the router runs them
+       before it swaps #view.
     ============================================================ */
-    var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var el = entry.target;
-            el.classList.add('visible');
-            el.querySelectorAll('.fill').forEach(function (f) { f.classList.add('animate'); });
-            el.querySelectorAll('.stat-num[data-count]').forEach(animateCount);
-            io.unobserve(el);
-        });
-    }, { threshold: 0.18 });
-    function observeReveals() {
-        document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) { io.observe(el); });
+    var viewCleanups = [];
+    function onViewLeave(fn) { viewCleanups.push(fn); }
+    function leaveView() {
+        var fns = viewCleanups;
+        viewCleanups = [];
+        pendingAnims = [];
+        fns.forEach(function (fn) { try { fn(); } catch (e) {} });
     }
+
+    /* ============================================================
+       ENTRANCES + COUNTERS
+       Each group's parts enter once — heading, then text, then media —
+       as it scrolls into view. Parts are hidden only by a paused Web
+       Animation created here, so if anything fails they simply show.
+    ============================================================ */
+    var EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
+    var ENTER_GROUPS = '.page-head, .about-bio, .stats, .op-card, .learn-track, .board, .tl-item, .prog-kpis, ' +
+        '.prog-block, .arsenal-legend, .arsenal-card, .wu-intro, .wu-filter, .wu-card, .contact-main, .contact-side, .post';
+    var ENTER_HEAD = 'h1, h2, h3, .page-crumb, .op-row, .track-head, .prog-head, .board-title, .wu-head, .post-head, .tl-state';
+    var ENTER_MEDIA = '.bar, .stat-card, .kpi, .learning-grid, .tags, .prog-topics, .cert-list, .contact-form, .sculpture';
+    var motionOK = !reduced && typeof Element.prototype.animate === 'function' && 'IntersectionObserver' in window;
+    var pendingAnims = [];
+
+    function play(anims) {
+        anims.forEach(function (a) { try { a.play(); } catch (e) { try { a.cancel(); } catch (x) {} } });
+    }
+    // a paused entrance: holds `from` (default: 24px lower, transparent) until played
+    function enterAnim(el, delay, keyframes, duration) {
+        try {
+            var a = el.animate(keyframes || [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+                { duration: duration || 640, delay: delay, easing: EASE_OUT, fill: 'backwards' });
+            a.pause();
+            pendingAnims.push(a);
+            return a;
+        } catch (e) { return null; }
+    }
+    function rankOf(el) { return el.matches(ENTER_HEAD) ? 0 : el.matches(ENTER_MEDIA) ? 2 : 1; }
+    function shown(el) { return el.getClientRects().length > 0; }
+    function partsOf(group) {
+        var kids = [].filter.call(group.children, shown);
+        if (kids.length === 1 && kids[0].children.length > 1) kids = [].filter.call(kids[0].children, shown);
+        return kids.length ? kids : [group];
+    }
+    function prepareGroup(group) {
+        var anims = [];
+        partsOf(group)
+            .map(function (el, i) { return { el: el, rank: rankOf(el), i: i }; })
+            .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; })
+            .forEach(function (p, n) {
+                var delay = n * 75;
+                var a = enterAnim(p.el, delay);
+                if (a) anims.push(a);
+                var fills = p.el.classList.contains('fill') ? [p.el] : [].slice.call(p.el.querySelectorAll('.fill'));
+                fills.forEach(function (f) {
+                    var b = enterAnim(f, delay + 160, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 900);
+                    if (b) anims.push(b);
+                });
+            });
+        var counters = group.querySelectorAll('.stat-num[data-count]');
+        return function () { play(anims); counters.forEach(animateCount); };
+    }
+    var enterIO = motionOK ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            enterIO.unobserve(en.target);
+            var go = en.target.__enter;
+            en.target.__enter = null;
+            if (go) go();
+        });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' }) : null;
+    function initEntrances(root) {
+        if (!enterIO) return;   // reduced motion / no support: everything is simply there
+        (root || document).querySelectorAll(ENTER_GROUPS).forEach(function (g) {
+            if (g.__entered) return;
+            g.__entered = true;
+            g.__enter = prepareGroup(g);
+            enterIO.observe(g);
+        });
+    }
+    window.addEventListener('beforeprint', function () {
+        pendingAnims.forEach(function (a) { try { a.finish(); } catch (e) {} });
+    });
     function animateCount(el) {
         var raw = el.getAttribute('data-count') || '';
         var target = parseInt(raw, 10) || 0;
         var suffix = raw.replace(/^-?\d+\.?\d*/, ''); // keep any trailing text, e.g. "+" or "%"
+        if (reduced || !target) { el.textContent = target + suffix; return; }
         var dur = 1200, start = performance.now();
         (function tick(now) {
             var p = Math.min((now - start) / dur, 1);
@@ -379,23 +453,78 @@
         })(start);
     }
 
-    // Clamp long .op-desc text to a few lines; add a "read more" toggle only when it overflows.
-    function initReadMore() {
-        var run = function () {
-            document.querySelectorAll('.op-desc:not([data-rm])').forEach(function (desc) {
-                desc.dataset.rm = '1';
-                desc.classList.add('clamp');
-                if (desc.scrollHeight - desc.clientHeight < 2) return; // fits in the clamp, no toggle needed
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'op-readmore';
-                btn.textContent = 'read more ▾';
-                desc.insertAdjacentElement('afterend', btn);
-                btn.addEventListener('click', function () {
-                    var clamped = desc.classList.toggle('clamp');
-                    btn.textContent = clamped ? 'read more ▾' : 'read less ▴';
-                });
+    /* ============================================================
+       HOME — the title rises once the boot is over; terminal, hint and
+       sculpture follow. js/sculpture.js loads three.js itself, after
+       first paint and only on this view.
+    ============================================================ */
+    var sculptureModule = null;
+    function initHome() {
+        var hero = document.getElementById('hero');
+        if (!hero) return;
+        var anims = [];
+        if (motionOK) {
+            ['.hero-terminal', '.hero-hint', '.sculpture'].forEach(function (sel, n) {
+                var el = hero.querySelector(sel);
+                var a = el && enterAnim(el, 280 + n * 75);
+                if (a) anims.push(a);
             });
+        }
+        whenBooted(function () { riseTitle(hero); play(anims); });
+        mountSculpture(hero);
+    }
+    function riseTitle(hero) {
+        if (!motionOK) return;
+        hero.querySelectorAll('.hero-line > span').forEach(function (line, i) {
+            try {
+                line.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }],
+                    { duration: 900, delay: i * 110, easing: EASE_OUT, fill: 'backwards' });
+            } catch (e) {}
+        });
+    }
+    function mountSculpture(hero) {
+        var stage = document.getElementById('sculpture-stage');
+        var readout = document.getElementById('sculpture-readout');
+        if (!stage || !readout) return;
+        var handle = null, gone = false;
+        onViewLeave(function () { gone = true; if (handle) handle.destroy(); });
+        requestAnimationFrame(function () {
+            setTimeout(function () {   // after first paint, so the title stays the LCP element
+                if (gone) return;
+                sculptureModule = sculptureModule || import('./js/sculpture.js');
+                sculptureModule.then(function (m) {
+                    if (gone) return;
+                    handle = m.mount({
+                        stage: stage, readout: readout, hero: hero, reduced: reduced,
+                        t: t, whenBooted: whenBooted, dataUrl: 'data/progress.json'
+                    });
+                }).catch(function () { sculptureModule = null; });
+            }, 0);
+        });
+    }
+
+    // Clamp long .op-desc text to a few lines; the "read more" toggle shows only when it overflows.
+    // The button exists from the start (hidden) so it enters with its card; it is measured once fonts load.
+    function initReadMore() {
+        var pairs = [];
+        document.querySelectorAll('.op-desc:not([data-rm])').forEach(function (desc) {
+            desc.dataset.rm = '1';
+            desc.classList.add('clamp');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'op-readmore';
+            btn.textContent = 'read more ▾';
+            btn.hidden = true;
+            desc.insertAdjacentElement('afterend', btn);
+            btn.addEventListener('click', function () {
+                var clamped = desc.classList.toggle('clamp');
+                btn.textContent = clamped ? 'read more ▾' : 'read less ▴';
+            });
+            pairs.push([desc, btn]);
+        });
+        if (!pairs.length) return;
+        var run = function () {
+            pairs.forEach(function (p) { p[1].hidden = p[0].scrollHeight - p[0].clientHeight < 2; }); // fits: no toggle
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(run); }
         else { requestAnimationFrame(run); }
@@ -845,7 +974,7 @@
     ============================================================ */
     function bar(pct) {
         pct = Math.max(0, Math.min(100, pct || 0));
-        return '<div class="bar"><span class="fill animate" style="--w:' + pct + '%"></span></div>';
+        return '<div class="bar"><span class="fill" style="--w:' + pct + '%"></span></div>';
     }
     function kpi(val, label) {
         return '<div class="kpi"><span class="kpi-num">' + val + '</span><span class="kpi-lbl">' + label + '</span></div>';
@@ -868,7 +997,8 @@
 
         var aDone = aList.filter(function (a) { return (a.path_progress || 0) >= 100; }).length;
 
-        h += '<div class="prog-kpis">';
+        // totals as figure lines
+        h += '<div class="prog-kpis figures">';
         if (d.paths_done != null) h += kpi(d.paths_done, t('prog.pathsDone'));
         else if (aList.length) h += kpi(aDone, t('prog.pathsDone'));
         if (lRef.machines_owned != null) h += kpi(lRef.machines_owned +
@@ -877,10 +1007,8 @@
         if (psTotal) h += kpi(psSolved + '<span class="muted">/' + psTotal + '</span>', t('prog.kpiLabs'));
         h += '</div>';
 
-        h += '<div class="prog-grid">';
-
         if (aList.length) {
-            h += '<article class="prog-card wide-card reveal">';
+            h += '<section class="prog-block">';
             h += '<div class="prog-head"><h3>HTB Academy</h3><span class="prog-badge">' + aDone + '/' + aList.length + '</span></div>';
             h += '<p class="prog-sub">' + t('prog.learnPathsSub') + '</p>';
             h += '<div class="cert-list">';
@@ -891,7 +1019,7 @@
                 if (ap >= 100) {
                     h += '<div class="cert-row done"><div class="prog-row">' +
                         '<span><span class="tick">✓</span> ' + label + '</span>' +
-                        '<span class="muted">100%</span></div>' + bar(100) + '</div>';
+                        '<span class="muted">100%</span></div></div>';
                     return;
                 }
                 h += '<div class="cert-row"><div class="prog-row"><span>' + label + '</span>' +
@@ -909,28 +1037,28 @@
                 h += '</div>';
             });
             h += '</div>';
-            h += '</article>';
+            h += '</section>';
         }
 
+        // PortSwigger: overall line, then one row per topic (name — solved/total)
         if (psTopics.length) {
-            h += '<article class="prog-card wide-card reveal">';
+            h += '<section class="prog-block">';
             h += '<div class="prog-head"><h3>PortSwigger <span class="muted">// ' + t('prog.byTopic') + '</span></h3>' +
                 '<span class="prog-badge">' + psSolved + '/' + psTotal + '</span></div>';
-            h += '<div class="prog-row"><span>' + t('prog.labsSolved') + '</span><span class="accent">' + psPct + '%</span></div>' + bar(psPct);
+            h += '<div class="prog-row prog-total"><span>' + t('prog.labsSolved') + '</span><span class="accent">' + psPct + '%</span></div>' + bar(psPct);
             h += '<div class="prog-topics">';
             psTopics.forEach(function (topic) {
                 var ts = topic.solved || 0, tt = topic.total || 0;
                 var tp = tt ? Math.round(ts / tt * 100) : 0;
-                h += '<div class="topic' + (tp >= 100 ? ' done' : '') + '"><div class="prog-row"><span>' + esc(topic.name) +
-                    '</span><span class="muted">' + ts + '/' + tt + '</span></div>' + bar(tp) + '</div>';
+                h += '<div class="topic' + (tp >= 100 ? ' done' : '') + '"><span>' + esc(topic.name) +
+                    '</span><span class="muted">' + ts + '/' + tt + '</span></div>';
             });
             h += '</div>';
-            h += '</article>';
+            h += '</section>';
         }
 
-        h += '</div>';
         root.innerHTML = h;
-        observeReveals();
+        initEntrances(root);
     }
     function initProgress() {
         var root = document.getElementById('progress-root');
@@ -1063,7 +1191,6 @@
             '<div class="tool-modal-backdrop" data-close></div>' +
             '<div class="tool-modal-box" role="dialog" aria-modal="true" aria-labelledby="tool-modal-name">' +
                 '<div class="tool-modal-bar">' +
-                    '<span class="tool-modal-dots"><i></i><i></i><i></i></span>' +
                     '<span class="tool-modal-title">man</span>' +
                     '<button type="button" class="tool-modal-close" data-close aria-label="close">✕</button>' +
                 '</div>' +
@@ -1094,22 +1221,44 @@
         return m;
     }
 
-    // Make each arsenal tool tag clickable so it explains what the tool does.
+    // Arsenal: each tool becomes a two-ended row (tool … its level word, copied from the
+    // legend so the lvl-* classes stay the only thing to edit) and opens its man page.
     function initArsenal() {
-        var tags = document.querySelectorAll('.arsenal-grid .tag');
-        if (!tags.length) return;
-        tags.forEach(function (tag) {
+        var grid = document.querySelector('.arsenal-grid');
+        if (!grid) return;
+        var legend = document.querySelector('.arsenal-legend');
+        var sepEl = legend && legend.querySelector('.legend-sep');
+        var sep = ' ' + (sepEl ? sepEl.textContent.trim() : '·') + ' ';
+        function levelOf(tag) {
+            if (!legend) return '';
+            return ['lvl-1', 'lvl-2', 'lvl-3', 'lvl-4', 'learning'].filter(function (c) {
+                return tag.classList.contains(c) && legend.querySelector('.tag.' + c);
+            }).map(function (c) { return legend.querySelector('.tag.' + c).textContent.trim(); }).join(sep);
+        }
+        grid.querySelectorAll('.tags > .tag').forEach(function (tag) {
             if (tag.dataset.info) return;
-            var key = tag.textContent.trim().toLowerCase();
+            tag.dataset.info = '1';
+            var name = tag.textContent.trim();
+            var key = name.toLowerCase();
+            var row = document.createElement('div');
+            row.className = 'tool-row';
+            tag.parentNode.insertBefore(row, tag);
+            row.appendChild(tag);
+            var level = levelOf(tag);
+            if (level) {
+                var lv = document.createElement('span');
+                lv.className = 'tool-level';
+                lv.textContent = level;
+                row.appendChild(lv);
+            }
             var info = TOOL_INFO[key];
             if (!info) return;
             var desc = info[LANG] || info.en;
-            tag.dataset.info = '1';
             tag.classList.add('tag-info');
             tag.setAttribute('role', 'button');
             tag.setAttribute('tabindex', '0');
             tag.setAttribute('aria-label', key + ' — what it does');
-            var open = function () { toolModal().open(tag.textContent.trim(), desc); };
+            var open = function () { toolModal().open(name, desc); };
             tag.addEventListener('click', open);
             tag.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
@@ -1121,7 +1270,6 @@
         setActiveNav();
         applyI18n(document);
         applyLangBlocks(document);
-        observeReveals();
         initReadMore();
         initBlog();
         initTrackPct();
@@ -1129,6 +1277,8 @@
         initTerminal();
         initForm();
         initProgress();
+        initHome();
+        initEntrances(document.getElementById('view') || document);
     }
 
     /* ============================================================
@@ -1150,10 +1300,16 @@
     }
     var _f = fpGet();
 
+    // Known before the first view initialises, so home can hold its title until the boot is over.
+    var bootEl = document.getElementById('boot');
+    var alreadyBooted = false;
+    try { alreadyBooted = !!sessionStorage.getItem('booted_v2'); } catch (e) {}
+    var booting = !!bootEl && !reduced && !alreadyBooted;
+    var bootWaiters = [];
+    function whenBooted(fn) { if (booting) bootWaiters.push(fn); else fn(); }
+
     function runBootOrIntro() {
-        var boot = document.getElementById('boot');
         var bootLog = document.getElementById('boot-log');
-        var bootDone = false;
         var BOOT_LINES = [
             '<span class="tag">[BOOT]</span> tanathorn_sec OS 4.8.0-kali (tty1)',
             '<span class="ok">[ OK ]</span> mounting /dev/secure',
@@ -1173,32 +1329,32 @@
             '<span class="granted">' + t('boot.granted') + '</span>'
         ];
         function finishBoot() {
-            if (bootDone) return;
-            bootDone = true;
+            if (!booting) return;
+            booting = false;
             try { sessionStorage.setItem('booted_v2', '1'); } catch (e) {}
-            if (boot) {
-                boot.classList.add('done');
-                setTimeout(function () { boot.style.display = 'none'; }, 500);
-            }
+            bootEl.classList.add('done');
+            setTimeout(function () { bootEl.style.display = 'none'; }, 500);
+            bootWaiters.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
             startIntro();
         }
         function runBoot() {
             var i = 0;
             (function step() {
-                if (bootDone) return;
-                bootLog.innerHTML += BOOT_LINES[i] + '\n';
+                if (!booting) return;
+                var line = document.createElement('div');   // one block per line: top-aligned, no reflow of earlier lines
+                line.className = 'boot-line';
+                line.innerHTML = BOOT_LINES[i];
+                bootLog.appendChild(line);
                 i++;
                 if (i < BOOT_LINES.length) setTimeout(step, i === BOOT_LINES.length - 1 ? 280 : 80);
                 else setTimeout(finishBoot, 900);
             })();
         }
-        var alreadyBooted = false;
-        try { alreadyBooted = !!sessionStorage.getItem('booted_v2'); } catch (e) {}
-        if (!boot || reduced || alreadyBooted) {
-            if (boot) boot.style.display = 'none';
+        if (!booting) {
+            if (bootEl) bootEl.style.display = 'none';
             startIntro();
         } else {
-            boot.addEventListener('click', finishBoot);
+            bootEl.addEventListener('click', finishBoot);
             document.addEventListener('keydown', function once() {
                 finishBoot();
                 document.removeEventListener('keydown', once);
@@ -1208,57 +1364,10 @@
     }
 
     /* ============================================================
-       BACKGROUND FX
-    ============================================================ */
-    function initGlitch() {
-        if (reduced) return;
-        (function glitchLoop() {
-            var delay = 7000 + Math.random() * 9000;
-            setTimeout(function () {
-                if (!document.hidden) {
-                    document.body.classList.add('glitching');
-                    setTimeout(function () { document.body.classList.remove('glitching'); }, 360);
-                }
-                glitchLoop();
-            }, delay);
-        })();
-    }
-    function initMatrix() {
-        var canvas = document.getElementById('matrix');
-        if (!canvas || reduced) return;
-        var ctx = canvas.getContext('2d');
-        var glyphs = 'アイウエオカ01<>/{}[]#$%&*+=ABCDEFGHKLMNPRSTXYZ'.split('');
-        var fontSize = 14, columns, drops;
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            columns = Math.floor(canvas.width / fontSize);
-            drops = [];
-            for (var i = 0; i < columns; i++) drops[i] = Math.random() * -100;
-        }
-        resize();
-        window.addEventListener('resize', resize);
-        setInterval(function () {
-            ctx.fillStyle = 'rgba(10,10,11,0.08)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.font = fontSize + 'px monospace';
-            for (var i = 0; i < drops.length; i++) {
-                var ch = glyphs[Math.floor(Math.random() * glyphs.length)];
-                ctx.fillStyle = Math.random() > 0.97 ? '#ffffff' : '#ff003c';
-                ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }, 55);
-    }
-
-    /* ============================================================
        STARTUP
     ============================================================ */
     buildChrome();
     setupRouter();
-    initGlitch();
-    initMatrix();
     initView();
     runBootOrIntro();
 })();
