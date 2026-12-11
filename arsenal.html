@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>arsenal :: tanathorn</title>
     <meta name="description" content="Tanathorn's arsenal — tools and technologies.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <!-- Japanese: set lang before first paint; Noto Sans JP loads in full only in Japanese mode -->
+    <script>(function(){try{var j=localStorage.getItem('lang')==='ja',f=document.createElement('link');if(j)document.documentElement.lang='ja';f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap'+(j?'':'&text=%E6%97%A5%E6%9C%AC%E8%AA%9E');document.head.appendChild(f)}catch(e){}})();</script>
 </head>
 <body>
     <main id="view" class="page">
         <section id="arsenal" class="section arsenal">
             <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/arsenal</span>$ ls tools/</p>
-                <h2 class="section-title" data-index="04"><span class="hash">#</span> <span data-i18n="nav.arsenal">arsenal</span> <span class="title-sub" data-i18n-html="arsenal.sub">// tools &amp; tech</span></h2>
+                <div class="page-head">
+                    <p class="page-crumb">visitor@tanathorn:<span class="accent">~/arsenal</span>$ ls tools/</p>
+                    <h2 class="section-title"><span class="hash">#</span> <span data-i18n="nav.arsenal">arsenal</span> <span class="title-sub" data-i18n-html="arsenal.sub">// tools &amp; tech</span></h2>
+                </div>
                 <p class="arsenal-legend">
                     <span class="tag lvl-1">basic</span>
                     <span class="tag lvl-2">intermediate</span>
@@ -26,14 +31,14 @@
                 </p>
                 <div class="arsenal-grid">
                     <!-- EDIT: per tool set "tag lvl-1..4" (1 basic → 4 advanced). Add "learning" for one you're studying now. -->
-                    <div class="arsenal-card reveal">
+                    <div class="arsenal-card">
                         <h3 class="arsenal-cat" data-i18n-html="ars.recon">recon &amp; scanning</h3>
                         <div class="tags">
                             <span class="tag lvl-2">nmap</span><span class="tag lvl-3">gobuster</span>
                             <span class="tag lvl-2">ffuf</span><span class="tag lvl-1">amass</span>
                         </div>
                     </div>
-                    <div class="arsenal-card reveal">
+                    <div class="arsenal-card">
                         <h3 class="arsenal-cat" data-i18n="ars.exploit">exploitation</h3>
                         <div class="tags">
                             <span class="tag lvl-3">burp suite</span><span class="tag lvl-1">metasploit</span>
@@ -41,14 +46,14 @@
                             <span class="tag lvl-2">john</span><span class="tag lvl-2 learning">hashcat</span>
                         </div>
                     </div>
-                    <div class="arsenal-card reveal">
+                    <div class="arsenal-card">
                         <h3 class="arsenal-cat" data-i18n="ars.post">post-exploitation</h3>
                         <div class="tags">
                             <span class="tag lvl-2">linpeas</span><span class="tag lvl-2">winpeas</span>
                             <span class="tag learning">bloodhound</span><span class="tag lvl-2 learning">mimikatz</span>
                         </div>
                     </div>
-                    <div class="arsenal-card reveal">
+                    <div class="arsenal-card">
                         <h3 class="arsenal-cat" data-i18n-html="ars.lang">languages &amp; os</h3>
                         <div class="tags">
                             <span class="tag lvl-3">kali linux</span><span class="tag lvl-3">python</span>

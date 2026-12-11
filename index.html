@@ -5,44 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>tanathorn :: offensive security</title>
     <meta name="description" content="Offensive Security / Penetration Tester portfolio. Interactive terminal — current operations, learning log, and progress tracker.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <!-- Japanese: set lang before first paint; Noto Sans JP loads in full only in Japanese mode -->
+    <script>(function(){try{var j=localStorage.getItem('lang')==='ja',f=document.createElement('link');if(j)document.documentElement.lang='ja';f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap'+(j?'':'&text=%E6%97%A5%E6%9C%AC%E8%AA%9E');document.head.appendChild(f)}catch(e){}})();</script>
 </head>
 <body>
-    <!-- boot / login sequence (typed by script.js, click/key to skip) -->
+    <!-- boot / login sequence (typed by script.js one line at a time, click/key to skip) -->
     <div id="boot" class="boot">
         <div class="boot-wrap">
-            <pre id="boot-log" class="boot-log"></pre>
+            <div id="boot-log" class="boot-log"></div>
         </div>
         <p class="boot-skip">[ press any key or click to skip ]</p>
     </div>
 
-    <!-- #view is swapped by the router; header/footer/background stay mounted. -->
+    <!-- #view is swapped by the router; header/footer stay mounted. -->
     <main id="view" class="page">
-        <!-- Hero: interactive terminal -->
+        <!-- Hero: title, PortSwigger sculpture (js/sculpture.js, from data/progress.json), interactive terminal -->
         <section id="hero" class="hero">
-            <div class="container hero-grid">
-                <div class="hero-terminal" id="terminal">
-                    <div class="term-bar">
-                        <span class="dot red"></span><span class="dot"></span><span class="dot"></span>
-                        <span class="term-title">visitor@tanathorn: ~ — zsh</span>
-                    </div>
-                    <div class="term-body console" id="console">
-                        <div id="console-output"></div>
-                        <div class="input-line" id="input-line" hidden>
-                            <span class="prompt"><span class="p-user">visitor@tanathorn</span><span class="muted">:</span><span class="p-path">~</span><span class="muted">$</span></span>
-                            <span class="input-wrap">
-                                <input id="console-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="terminal command input">
-                                <span class="cursor-block" id="cursor">█</span>
-                            </span>
-                        </div>
-                        <span class="sizer" id="sizer" aria-hidden="true"></span>
-                    </div>
+            <h1 class="hero-title" lang="en"><span class="hero-line"><span>tanathorn</span></span> <span class="hero-line"><span>offensive security</span></span></h1>
+            <figure class="sculpture" id="sculpture">
+                <div class="sculpture-stage" id="sculpture-stage"></div>
+                <figcaption class="readout" id="sculpture-readout"></figcaption>
+            </figure>
+            <div class="hero-terminal" id="terminal">
+                <div class="term-bar">
+                    <span class="dot red"></span><span class="dot"></span><span class="dot"></span>
+                    <span class="term-title">visitor@tanathorn: ~ — zsh</span>
                 </div>
-                <p class="hero-hint" data-i18n-html="hero.hint">interactive shell — type <span class="accent">help</span> and hit <span class="accent">enter</span>, or use the menu above</p>
+                <div class="term-body console" id="console">
+                    <div id="console-output"></div>
+                    <div class="input-line" id="input-line" hidden>
+                        <span class="prompt"><span class="p-user">visitor@tanathorn</span><span class="muted">:</span><span class="p-path">~</span><span class="muted">$</span></span>
+                        <span class="input-wrap">
+                            <input id="console-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="terminal command input">
+                            <span class="cursor-block" id="cursor">█</span>
+                        </span>
+                    </div>
+                    <span class="sizer" id="sizer" aria-hidden="true"></span>
+                </div>
             </div>
+            <p class="hero-hint" data-i18n-html="hero.hint">interactive shell — type <span class="accent">help</span> and hit <span class="accent">enter</span>, or use the menu above</p>
         </section>
     </main>
 

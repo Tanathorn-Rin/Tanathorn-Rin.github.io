@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>learning :: tanathorn</title>
     <meta name="description" content="What Tanathorn is currently learning, with live progress.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <!-- Japanese: set lang before first paint; Noto Sans JP loads in full only in Japanese mode -->
+    <script>(function(){try{var j=localStorage.getItem('lang')==='ja',f=document.createElement('link');if(j)document.documentElement.lang='ja';f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap'+(j?'':'&text=%E6%97%A5%E6%9C%AC%E8%AA%9E');document.head.appendChild(f)}catch(e){}})();</script>
 </head>
 <body>
     <main id="view" class="page">
         <section id="learning" class="section learning">
             <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/learning</span>$ cat progress.log</p>
-                <h2 class="section-title" data-index="03"><span class="hash">#</span> <span data-i18n="nav.learning">learning</span> <span class="title-sub">// HTB Academy · CJCA + CWES + CPTS · CDSA + COAE</span></h2>
+                <div class="page-head">
+                    <p class="page-crumb">visitor@tanathorn:<span class="accent">~/learning</span>$ cat progress.log</p>
+                    <h2 class="section-title"><span class="hash">#</span> <span data-i18n="nav.learning">learning</span> <span class="title-sub">// HTB Academy · CJCA + CWES + CPTS · CDSA + COAE</span></h2>
+                </div>
                 <!-- ============================================================
                      EDIT: each <div class="learn-track"> is one cert / path.
                      • Completed cert  -> add class "done": header only (name, sub, 100%).
@@ -65,7 +70,7 @@
                     <div class="learning-grid">
                         <!-- EDIT: split this into individual CDSA modules as you go.
                              Set BOTH the .learn-pct and style="--w:NN%"; the overall % auto-calcs. -->
-                        <div class="learn-card reveal">
+                        <div class="learn-card">
                             <div class="learn-row">
                                 <div class="learn-info">
                                     <span class="learn-name">CDSA learning path</span>
@@ -89,7 +94,7 @@
                     <div class="learning-grid">
                         <!-- EDIT: add your COAE modules + progress here as you go (plain text — edit directly).
                              Set BOTH the .learn-pct and style="--w:NN%"; the overall % auto-calcs. -->
-                        <div class="learn-card reveal">
+                        <div class="learn-card">
                             <div class="learn-row">
                                 <div class="learn-info">
                                     <span class="learn-name">Introduction to AI Red Teaming</span>
@@ -103,9 +108,9 @@
                 </div>
 
                 <!-- Now / Next / Done quick board -->
-                <div class="board reveal">
+                <div class="board">
                     <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.now">now</span></h4>
+                        <h3 class="board-title"><span class="accent">▸</span> <span data-i18n="board.now">now</span></h3>
                         <ul class="board-list">
                             <!-- EDIT -->
                             <li>HTB Certified Defensive Security Analyst</li>
@@ -113,13 +118,13 @@
                         </ul>
                     </div>
                     <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.next">next</span></h4>
+                        <h3 class="board-title"><span class="accent">▸</span> <span data-i18n="board.next">next</span></h3>
                         <ul class="board-list">
                             <li>OSCP — Offensive Security Certified Professional</li>
                         </ul>
                     </div>
                     <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.done">done</span></h4>
+                        <h3 class="board-title"><span class="accent">▸</span> <span data-i18n="board.done">done</span></h3>
                         <ul class="board-list done">
                             <li>HTB Certified Web Exploitation Specialist</li>
                             <li>HTB Certified Penetration Testing Specialist</li>

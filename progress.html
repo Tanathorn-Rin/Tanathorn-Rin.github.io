@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>progress :: tanathorn</title>
     <meta name="description" content="Live training progress — HTB Academy certification, PortSwigger Web Security Academy, and Hack The Box machines.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <!-- Japanese: set lang before first paint; Noto Sans JP loads in full only in Japanese mode -->
+    <script>(function(){try{var j=localStorage.getItem('lang')==='ja',f=document.createElement('link');if(j)document.documentElement.lang='ja';f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap'+(j?'':'&text=%E6%97%A5%E6%9C%AC%E8%AA%9E');document.head.appendChild(f)}catch(e){}})();</script>
 </head>
 <body>
     <main id="view" class="page">
         <section id="progress" class="section progress">
             <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/progress</span>$ ./sync_stats.sh --pull</p>
-                <h2 class="section-title" data-index="07"><span class="hash">#</span> <span data-i18n="nav.progress">progress</span> <span class="title-sub" data-i18n-html="progress.sub">// live training stats</span></h2>
+                <div class="page-head">
+                    <p class="page-crumb">visitor@tanathorn:<span class="accent">~/progress</span>$ ./sync_stats.sh --pull</p>
+                    <h2 class="section-title"><span class="hash">#</span> <span data-i18n="nav.progress">progress</span> <span class="title-sub" data-i18n-html="progress.sub">// live training stats</span></h2>
+                </div>
                 <!-- Rendered by script.js from data/progress.json -->
                 <div id="progress-root"><p class="muted">syncing stats…</p></div>
             </div>

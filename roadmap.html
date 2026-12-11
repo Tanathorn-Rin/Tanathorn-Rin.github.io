@@ -5,48 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>roadmap :: tanathorn</title>
     <meta name="description" content="Certification roadmap and goals — eJPT, OSCP and beyond.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <!-- Japanese: set lang before first paint; Noto Sans JP loads in full only in Japanese mode -->
+    <script>(function(){try{var j=localStorage.getItem('lang')==='ja',f=document.createElement('link');if(j)document.documentElement.lang='ja';f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap'+(j?'':'&text=%E6%97%A5%E6%9C%AC%E8%AA%9E');document.head.appendChild(f)}catch(e){}})();</script>
 </head>
 <body>
     <main id="view" class="page">
         <section id="certs" class="section certs">
             <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/roadmap</span>$ cat goals.md</p>
-                <h2 class="section-title" data-index="05"><span class="hash">#</span> <span data-i18n="nav.roadmap">roadmap</span> <span class="title-sub" data-i18n-html="roadmap.sub">// certifications &amp; goals</span></h2>
+                <div class="page-head">
+                    <p class="page-crumb">visitor@tanathorn:<span class="accent">~/roadmap</span>$ cat goals.md</p>
+                    <h2 class="section-title"><span class="hash">#</span> <span data-i18n="nav.roadmap">roadmap</span> <span class="title-sub" data-i18n-html="roadmap.sub">// certifications &amp; goals</span></h2>
+                </div>
                 <div class="timeline">
                     <!-- ============================================================
                          EDIT each step. state class: done | active | studied | planned
                          (studied = finished the learning path, exam not taken yet)
                     ============================================================ -->
-                    <div class="tl-item studied reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item studied">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.studied">◐ COMPLETED — EXAM NEXT</span>
                             <h3>HTB CJCA — Certified Junior Cybersecurity Associate</h3>
                             <p>Hands-on foundational path across offensive &amp; defensive skills (web, traffic analysis, SIEM monitoring) — complete, exam next.</p>
                         </div>
                     </div>
-                    <div class="tl-item studied reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item studied">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.studied">◐ COMPLETED — EXAM NEXT</span>
                             <h3>HTB CWES — Certified Web Exploitation Specialist</h3>
                             <p>Learning path complete — preparing for the hands-on exam.</p>
                         </div>
                     </div>
-                    <div class="tl-item studied reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item studied">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.studied">◐ COMPLETED — EXAM NEXT</span>
                             <h3>HTB CPTS — Certified Penetration Testing Specialist</h3>
                             <p data-i18n="rm2.desc">Learning path complete — preparing for the hands-on exam.</p>
                         </div>
                     </div>
-                    <div class="tl-item active reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item active">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.inprogress">● IN PROGRESS</span>
                             <h3>HTB CDSA — Certified Defensive Security Analyst</h3>
@@ -54,8 +55,7 @@
                             <div class="bar"><span class="fill" style="--w:70.1%"></span></div>
                         </div>
                     </div>
-                    <div class="tl-item active reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item active">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.inprogress">● IN PROGRESS</span>
                             <h3>HTB Certified Offensive AI Expert</h3>
@@ -63,8 +63,7 @@
                             <div class="bar"><span class="fill" style="--w:54.8%"></span></div>
                         </div>
                     </div>
-                    <div class="tl-item planned reveal">
-                        <span class="tl-node"></span>
+                    <div class="tl-item planned">
                         <div class="tl-content">
                             <span class="tl-state" data-i18n="rm.planned">○ PLANNED</span>
                             <h3>OSCP — Offensive Security Certified Professional</h3>
