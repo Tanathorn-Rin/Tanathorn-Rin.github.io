@@ -818,7 +818,7 @@
     function focusInput() { if (input) input.focus(); scrollBottom(); }
 
     function termKeydown(e) {
-        if (input.readOnly) { e.preventDefault(); return; }
+        if (input.readOnly) { if (e.key !== 'Tab') e.preventDefault(); return; }
         if (e.key === 'Enter') {
             e.preventDefault();
             var cmd = input.value;
@@ -837,9 +837,9 @@
             else input.value = historyArr[hidx];
             resizeInput();
         } else if (e.key === 'Tab') {
-            e.preventDefault();
             var v = input.value.trim().toLowerCase();
-            if (!v) return;
+            if (!v || e.shiftKey) return;   // nothing to complete: Tab moves focus on (no keyboard trap)
+            e.preventDefault();
             var matches = COMMAND_NAMES.filter(function (c) { return c.indexOf(v) === 0; });
             if (matches.length === 1) { input.value = matches[0]; resizeInput(); }
             else if (matches.length > 1) { out('<span class="muted">' + matches.join('  ') + '</span>'); }
