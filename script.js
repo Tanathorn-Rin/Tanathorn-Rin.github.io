@@ -297,6 +297,8 @@
        CLIENT-SIDE ROUTER
     ============================================================ */
     function loadView(url, push) {
+        // the home page is a standalone 3D page with no #view, so it always loads in full
+        if (/^index\.html/.test(url)) { window.location.href = url; return; }
         var view = document.getElementById('view');
         if (!view) { window.location.href = url; return; }
         view.classList.add('view-leaving');

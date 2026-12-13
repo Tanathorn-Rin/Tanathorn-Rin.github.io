@@ -1,51 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>tanathorn :: offensive security</title>
-    <meta name="description" content="Offensive Security / Penetration Tester portfolio. Interactive terminal — current operations, learning log, and progress tracker.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tanathorn :: offensive security</title>
+<meta name="description" content="Offensive security / penetration tester portfolio: whoami, current ops, learning log, progress tracker, arsenal, roadmap and blog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#08080a; --white:#f2f2f2; --muted:#8a8a93; --line:rgba(255,255,255,.14); --red:#ff003c;
+        --sans:'Geist',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html { background:var(--bg); }
+body { color:var(--white); font-family:var(--sans); -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; }
+a { color:inherit; }
+.mono { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+
+/* 3D background */
+#scene { position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block; }
+.vignette { position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 70% 80% at 66% 45%, transparent 35%, rgba(8,8,10,.9) 100%); }
+
+/* top bar */
+.top { position:relative; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:24px 40px; }
+.brand { font-family:var(--mono); font-weight:500; letter-spacing:.2em; font-size:13px; text-decoration:none; }
+.brand i { color:var(--red); font-style:normal; }
+.top nav { display:flex; align-items:center; gap:22px; }
+.top nav a { color:var(--muted); text-decoration:none; transition:color .2s; }
+.top nav a:hover { color:var(--white); }
+.menu { display:none; position:relative; }
+.menu summary { cursor:pointer; list-style:none; border:1px solid var(--line); padding:8px 12px; }
+.menu summary::-webkit-details-marker { display:none; }
+.menu[open] summary { border-color:var(--red); }
+.menu div { position:absolute; right:0; top:calc(100% + 6px); display:grid; min-width:180px; background:#0f0f12; border:1px solid var(--line); z-index:20; }
+.menu div a { padding:11px 14px; color:var(--muted); text-decoration:none; }
+.menu div a:hover { color:var(--white); background:#16161a; }
+
+/* hero + page directory */
+main { position:relative; z-index:5; flex:1; display:grid; grid-template-rows:1fr auto; padding:0 40px; }
+.hero { align-self:center; max-width:640px; padding:40px 0; }
+.tag { color:var(--red); margin-bottom:18px; }
+.live::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 10px var(--red); margin-right:8px; animation:pulse 1.6s infinite; vertical-align:middle; }
+@keyframes pulse { 50% { opacity:.25; } }
+.hero h1 { font-weight:800; font-size:clamp(42px,6vw,88px); line-height:.95; letter-spacing:-.045em; text-transform:uppercase; }
+.hero h1 em { font-style:normal; color:var(--red); }
+.lead { color:#a7a7b0; font-size:17px; line-height:1.65; max-width:500px; margin:24px 0 30px; }
+.ctas { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:14px 22px; border:1px solid var(--line); background:rgba(8,8,10,.6); text-decoration:none; transition:border-color .2s;
+       clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.btn:hover { border-color:var(--white); }
+.btn.primary { background:var(--red); border-color:var(--red); }
+
+.dir { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:24px; }
+.dir a { position:relative; display:grid; grid-template-columns:auto 1fr auto; column-gap:12px; row-gap:4px; align-items:baseline; padding:16px 18px; text-decoration:none;
+         background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:background .2s; }
+.dir a::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--red); transform:scaleY(0); transition:transform .25s; }
+.dir a::after { content:'→'; color:var(--muted); transition:transform .2s, color .2s; }
+.dir .n { color:var(--red); }
+.dir b { font-family:var(--mono); font-weight:500; font-size:14px; }
+.dir .d { grid-column:2 / -1; color:var(--muted); font-size:13px; }
+.dir a:hover, .dir a:focus-visible, .dir a.on { background:rgba(22,22,26,.92); outline:none; }
+.dir a:hover::before, .dir a:focus-visible::before, .dir a.on::before { transform:scaleY(1); }
+.dir a:hover::after, .dir a:focus-visible::after { color:var(--white); transform:translateX(3px); }
+
+/* bottom status line, live from data/progress.json */
+.status { position:relative; z-index:5; display:flex; justify-content:space-between; gap:24px; padding:14px 40px; border-top:1px solid var(--line); color:var(--muted); background:rgba(8,8,10,.7); }
+.status b { color:var(--white); font-weight:500; }
+.status .stats { display:flex; flex-wrap:wrap; gap:6px 22px; }
+
+@media (max-width:1100px) { .top nav { display:none; } .menu { display:block; } }
+@media (max-width:860px) {
+  .top, main, .status { padding-left:18px; padding-right:18px; }
+  .dir { grid-template-columns:1fr 1fr; }
+  .dir a { padding:14px; }
+  .status { flex-direction:column; gap:8px; }
+}
+@media (prefers-reduced-motion:reduce) { .live::before { animation:none; } }
+</style>
 </head>
 <body>
-    <!-- boot / login sequence (typed by script.js, click/key to skip) -->
-    <div id="boot" class="boot">
-        <div class="boot-wrap">
-            <pre id="boot-log" class="boot-log"></pre>
-        </div>
-        <p class="boot-skip">[ press any key or click to skip ]</p>
-    </div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-    <!-- #view is swapped by the router; header/footer/background stay mounted. -->
-    <main id="view" class="page">
-        <!-- Hero: interactive terminal -->
-        <section id="hero" class="hero">
-            <div class="container hero-grid">
-                <div class="hero-terminal" id="terminal">
-                    <div class="term-bar">
-                        <span class="dot red"></span><span class="dot"></span><span class="dot"></span>
-                        <span class="term-title">visitor@tanathorn: ~ — zsh</span>
-                    </div>
-                    <div class="term-body console" id="console">
-                        <div id="console-output"></div>
-                        <div class="input-line" id="input-line" hidden>
-                            <span class="prompt"><span class="p-user">visitor@tanathorn</span><span class="muted">:</span><span class="p-path">~</span><span class="muted">$</span></span>
-                            <span class="input-wrap">
-                                <input id="console-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="terminal command input">
-                                <span class="cursor-block" id="cursor">█</span>
-                            </span>
-                        </div>
-                        <span class="sizer" id="sizer" aria-hidden="true"></span>
-                    </div>
-                </div>
-                <p class="hero-hint" data-i18n-html="hero.hint">interactive shell — type <span class="accent">help</span> and hit <span class="accent">enter</span>, or use the menu above</p>
-            </div>
-        </section>
-    </main>
+<header class="top">
+  <a class="brand" href="index.html">TANATHORN<i>_</i></a>
+  <nav class="mono"><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></nav>
+  <details class="menu mono"><summary>Menu</summary><div><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></div></details>
+</header>
 
-    <script src="script.js"></script>
+<main>
+  <section class="hero">
+    <p class="tag mono"><span class="live">Online</span> · offensive security · penetration testing</p>
+    <h1>Silent.<br>Patient.<br><em>Persistent.</em></h1>
+    <p class="lead">I'm Tanathorn, and I'm training to be a penetration tester. I've finished the HTB CPTS, CWES and CJCA paths, I'm working through Offensive AI Expert now, and OSCP is next. This site is my lab notebook.</p>
+    <div class="ctas"><a class="btn primary" href="about.html">whoami</a><a class="btn" href="contact.html">Get in touch</a></div>
+  </section>
+
+  <!-- data-shape picks the particle icon shown while this link is hovered -->
+  <nav class="dir" aria-label="Pages">
+    <a href="about.html" data-shape="1"><span class="n mono">01</span><b>whoami</b><span class="d">Background / bio</span></a>
+    <a href="ops.html" data-shape="2"><span class="n mono">02</span><b>current_ops</b><span class="d">Current projects</span></a>
+    <a href="learning.html" data-shape="3"><span class="n mono">03</span><b>learning</b><span class="d">What I'm studying</span></a>
+    <a href="progress.html" data-shape="4"><span class="n mono">04</span><b>progress</b><span class="d">Live training stats</span></a>
+    <a href="arsenal.html" data-shape="5"><span class="n mono">05</span><b>arsenal</b><span class="d">Tools &amp; tech</span></a>
+    <a href="roadmap.html" data-shape="6"><span class="n mono">06</span><b>roadmap</b><span class="d">Certifications &amp; goals</span></a>
+    <a href="blog.html" data-shape="7"><span class="n mono">07</span><b>blog</b><span class="d">Notes &amp; research</span></a>
+    <a href="contact.html" data-shape="8"><span class="n mono">08</span><b>contact</b><span class="d">How to reach me</span></a>
+  </nav>
+</main>
+
+<footer class="status mono">
+  <span class="stats" id="stats"><span>HTB paths done <b>3</b></span><span>OSCP <b>next</b></span></span>
+  <span>© <span id="year">2026</span> Tanathorn · all exploits authorized</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- live stats line ---------- */
+fetch('data/progress.json').then(r => r.json()).then(d => {
+  const paths = d.htb_academy, done = paths.filter(c => c.path_progress >= 100).length;
+  const [solved, total] = d.portswigger.by_topic.reduce((a, t) => [a[0] + t.solved, a[1] + t.total], [0, 0]);
+  document.getElementById('stats').innerHTML = [
+    `HTB paths done <b>${done}</b>`,
+    ...paths.filter(c => c.path_progress < 100).map(c => `${c.cert} <b>${Math.round(c.path_progress)}%</b>`),
+    `PortSwigger <b>${solved}</b>/${total} labs`,
+    `OSCP <b>next</b>`,
+  ].map(s => `<span>${s}</span>`).join('');
+}).catch(() => {});
+</script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const RED = new THREE.Color('#ff003c'), WHITE = new THREE.Color('#e8e8ea'), TAU = Math.PI * 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = u => u * u * (3 - 2 * u), clamp01 = v => Math.min(1, Math.max(0, v));
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x08080a);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.z = 11;
+
+/* ---------- particle targets: a globe, then one icon per page ---------- */
+const N = 4200, S = 256, SIZE = 5;
+const make = draw => { // draw a 2D icon, then sample its pixels into particle targets (red pixels → red particles)
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round';
+  draw(g);
+  const d = g.getImageData(0, 0, S, S).data, px = [];
+  for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) { const i = (y * S + x) * 4; if (d[i + 3] > 140) px.push(x, y, d[i + 1] < 120 ? 1 : 0); }
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), n = px.length / 3;
+  for (let i = 0; i < N; i++) {
+    const j = (Math.random() * n | 0) * 3;
+    pos.set([(px[j] / S - 0.5) * SIZE + (Math.random() - 0.5) * 0.05, -(px[j + 1] / S - 0.5) * SIZE + (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.45], i * 3);
+    (px[j + 2] ? RED : WHITE).toArray(col, i * 3);
+  }
+  return { pos, col };
+};
+const W = '#ffffff', R = '#ff003c';
+const stroke = (g, color, width, path) => { g.strokeStyle = color; g.lineWidth = width; g.beginPath(); path(); g.stroke(); };
+const globe = { pos: new Float32Array(N * 3), col: new Float32Array(N * 3) };
+for (let i = 0; i < N; i++) {
+  new THREE.Vector3().randomDirection().multiplyScalar(2.4 + (Math.random() - 0.5) * 0.12).toArray(globe.pos, i * 3);
+  (Math.random() < 0.12 ? RED : WHITE).toArray(globe.col, i * 3);
+}
+const shapes = [globe,
+  make(g => { // 1 whoami: eye
+    stroke(g, W, 12, () => { g.moveTo(16, 128); g.quadraticCurveTo(128, 18, 240, 128); g.quadraticCurveTo(128, 238, 16, 128); });
+    g.fillStyle = R; g.beginPath(); g.arc(128, 128, 44, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(128, 128, 17, 0, TAU); g.fill();
+  }),
+  make(g => { // 2 current_ops: open padlock
+    stroke(g, W, 18, () => { g.moveTo(88, 124); g.lineTo(88, 74); g.arc(128, 74, 40, Math.PI, 0); g.lineTo(168, 94); });
+    g.fillStyle = R; g.beginPath(); g.roundRect(54, 120, 148, 112, 14); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(128, 164, 14, 0, TAU); g.fill(); g.fillRect(121, 166, 14, 34);
+  }),
+  make(g => { // 3 learning: open book
+    stroke(g, W, 11, () => { g.moveTo(128, 70); g.quadraticCurveTo(80, 50, 24, 62); g.lineTo(24, 198); g.quadraticCurveTo(80, 186, 128, 206); g.closePath(); });
+    stroke(g, W, 11, () => { g.moveTo(128, 70); g.quadraticCurveTo(176, 50, 232, 62); g.lineTo(232, 198); g.quadraticCurveTo(176, 186, 128, 206); g.closePath(); });
+    stroke(g, R, 11, () => { g.moveTo(128, 72); g.lineTo(128, 204); });
+  }),
+  make(g => { // 4 progress: rising chevrons
+    [190, 134, 78].forEach((y, k) => stroke(g, k === 2 ? R : W, 18, () => { g.moveTo(56, y + 32); g.lineTo(128, y - 32); g.lineTo(200, y + 32); }));
+  }),
+  make(g => { // 5 arsenal: terminal prompt
+    stroke(g, W, 10, () => g.roundRect(18, 42, 220, 172, 16));
+    stroke(g, W, 16, () => { g.moveTo(62, 96); g.lineTo(108, 128); g.lineTo(62, 160); });
+    stroke(g, R, 16, () => { g.moveTo(128, 164); g.lineTo(192, 164); });
+  }),
+  make(g => { // 6 roadmap: milestone flag
+    stroke(g, W, 14, () => { g.moveTo(70, 34); g.lineTo(70, 226); });
+    g.fillStyle = R; g.beginPath(); g.moveTo(70, 44); g.lineTo(206, 44); g.lineTo(172, 92); g.lineTo(206, 140); g.lineTo(70, 140); g.fill();
+  }),
+  make(g => { // 7 blog: page of notes
+    stroke(g, W, 10, () => g.roundRect(56, 26, 144, 204, 12));
+    [76, 108, 140].forEach(y => stroke(g, W, 10, () => { g.moveTo(84, y); g.lineTo(172, y); }));
+    stroke(g, R, 10, () => { g.moveTo(84, 172); g.lineTo(140, 172); });
+  }),
+  make(g => { // 8 contact: envelope
+    stroke(g, W, 12, () => g.roundRect(26, 62, 204, 134, 12));
+    stroke(g, R, 12, () => { g.moveTo(34, 72); g.lineTo(128, 142); g.lineTo(222, 72); });
+  }),
+];
+
+const pos = globe.pos.slice(), col = globe.col.slice(), from = { pos: pos.slice(), col: col.slice() };
+const delay = Float32Array.from({ length: N }, Math.random);
+const swirl = Float32Array.from({ length: N * 3 }, () => (Math.random() - 0.5) * 3);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const group = new THREE.Group();
+group.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, map: (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, '#fff'); rg.addColorStop(0.4, 'rgba(255,255,255,.8)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})(), transparent: true, depthWrite: false })));
+scene.add(group);
+
+/* ---------- which shape to show: hovered link, else an idle tour of the pages ---------- */
+const links = [...document.querySelectorAll('.dir a')];
+let target = 0, startedAt = 0, hovering = false, clock = new THREE.Clock();
+const show = i => {
+  if (i === target) return;
+  from.pos.set(pos); from.col.set(col); // morph from wherever the particles are right now
+  target = i; startedAt = clock.elapsedTime;
+  links.forEach(a => a.classList.toggle('on', +a.dataset.shape === i));
+};
+links.forEach(a => {
+  const enter = () => { hovering = true; show(+a.dataset.shape); };
+  a.addEventListener('pointerenter', enter);
+  a.addEventListener('focus', enter);
+  a.addEventListener('pointerleave', () => { hovering = false; });
+  a.addEventListener('blur', () => { hovering = false; });
+});
+let nextTour = 2.5, tour = 0;
+const IDLE_STEP = 3.2; // seconds per stop while nobody is hovering: globe → each page icon → globe …
+
+/* ---------- loop ---------- */
+const mouse = new THREE.Vector2(2, 2), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)));
+const resize = () => {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+};
+addEventListener('resize', resize);
+resize();
+
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  if (hovering) nextTour = t + IDLE_STEP;
+  else if (!reduce && t > nextTour) { tour = (tour + 1) % shapes.length; show(tour); nextTour = t + IDLE_STEP; }
+
+  const wide = camera.aspect > 1.1;
+  group.position.set(wide ? 3.4 : 0, wide ? 0.5 : 1.2, 0);
+  let cx = 99, cy = 99;
+  ray.setFromCamera(mouse, camera);
+  if (mouse.x <= 1 && ray.ray.intersectPlane(plane, hit)) { cx = hit.x - group.position.x; cy = hit.y - group.position.y; }
+  const u = reduce ? 1 : clamp01((t - startedAt) / 1.3), B = shapes[target];
+  for (let i = 0; i < N; i++) {
+    const ui = ease(clamp01((u - delay[i] * 0.35) / 0.65)), sw = Math.sin(ui * Math.PI); // staggered, swirling mid-flight
+    for (let a = 0; a < 3; a++) {
+      const j = i * 3 + a;
+      pos[j] = from.pos[j] + (B.pos[j] - from.pos[j]) * ui + swirl[j] * sw * 0.5;
+      col[j] = from.col[j] + (B.col[j] - from.col[j]) * ui;
+    }
+    const dx = pos[i * 3] - cx, dy = pos[i * 3 + 1] - cy, d2 = dx * dx + dy * dy;
+    if (d2 < 1) { const f = (1 - d2) * 0.5; pos[i * 3] += dx * f; pos[i * 3 + 1] += dy * f; } // cursor pushes particles aside
+  }
+  geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+  const mx = mouse.x > 1 ? 0 : mouse.x, my = mouse.x > 1 ? 0 : mouse.y;
+  group.rotation.y += (Math.sin(t * 0.3) * 0.35 + mx * 0.3 - group.rotation.y) * 0.05;
+  group.rotation.x += (-my * 0.2 - group.rotation.x) * 0.05;
+  renderer.render(scene, camera);
+});
+</script>
 </body>
 </html>
