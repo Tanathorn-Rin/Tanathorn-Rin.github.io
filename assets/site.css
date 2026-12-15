@@ -1,0 +1,64 @@
+/* Shared look for the redesigned pages: colours, top bar, buttons, footer and the particle canvas.
+   Page-specific styles stay in each page's own <style>. */
+:root { --bg:#08080a; --white:#f2f2f2; --muted:#8a8a93; --line:rgba(255,255,255,.14); --red:#ff003c;
+        --sans:'Geist',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
+        --banner:52vh; } /* height of the particle banner on phones */
+@supports (height:1svh) { :root { --banner:52svh; } }
+* { margin:0; padding:0; box-sizing:border-box; }
+html { background:var(--bg); }
+body { color:var(--white); font-family:var(--sans); -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; }
+a { color:inherit; }
+.mono { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+main { position:relative; z-index:5; flex:1; padding:0 40px; }
+
+/* particle canvas (assets/particles.js): fixed background on desktop */
+#scene { position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block; }
+.vignette { position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 70% 80% at 66% 45%, transparent 35%, rgba(8,8,10,.9) 100%); }
+
+/* top bar */
+.top { position:relative; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:24px 40px; }
+.brand { font-family:var(--mono); font-weight:500; letter-spacing:.2em; font-size:13px; text-decoration:none; }
+.brand i { color:var(--red); font-style:normal; }
+.top nav { display:flex; align-items:center; gap:22px; }
+.top nav a { color:var(--muted); text-decoration:none; transition:color .2s; }
+.top nav a:hover, .top nav a[aria-current="page"] { color:var(--white); }
+.top nav a[aria-current="page"] { text-decoration:underline 2px var(--red); text-underline-offset:8px; }
+.menu { display:none; position:relative; }
+.menu summary { cursor:pointer; list-style:none; border:1px solid var(--line); padding:8px 12px; }
+.menu summary::-webkit-details-marker { display:none; }
+.menu[open] summary { border-color:var(--red); }
+.menu div { position:absolute; right:0; top:calc(100% + 6px); display:grid; min-width:180px; background:#0f0f12; border:1px solid var(--line); z-index:20; }
+.menu div a { padding:11px 14px; color:var(--muted); text-decoration:none; border-left:2px solid transparent; }
+.menu div a:hover { color:var(--white); background:#16161a; }
+.menu div a[aria-current="page"] { color:var(--white); border-left-color:var(--red); }
+
+/* small red label above a heading, and the pulsing "live" dot */
+.tag { color:var(--red); margin-bottom:18px; }
+.live::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 10px var(--red); margin-right:8px; animation:pulse 1.6s infinite; vertical-align:middle; }
+@keyframes pulse { 50% { opacity:.25; } }
+
+/* buttons */
+.ctas { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:14px 22px; border:1px solid var(--line); background:rgba(8,8,10,.6); text-decoration:none; transition:border-color .2s;
+       clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.btn:hover { border-color:var(--white); }
+.btn.primary { background:var(--red); border-color:var(--red); }
+
+/* footer bar */
+.status { position:relative; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:24px; padding:14px 40px; border-top:1px solid var(--line); color:var(--muted); background:rgba(8,8,10,.7); }
+.status b { color:var(--white); font-weight:500; }
+.pager { display:flex; gap:28px; }
+.pager a { color:var(--white); text-decoration:none; transition:color .2s; }
+.pager a:hover { color:var(--red); }
+
+@media (max-width:1100px) { .top nav { display:none; } .menu { display:block; } }
+
+/* phones: the particles become a banner above the content instead of a fixed background behind it */
+@media (max-width:860px) {
+  .top, main, .status { padding-left:18px; padding-right:18px; }
+  #scene { position:absolute; top:0; height:var(--banner);
+           -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent); }
+  .vignette, .wide-only { display:none; }
+  .status { flex-direction:column; align-items:flex-start; gap:10px; padding-top:16px; padding-bottom:20px; font-size:10px; letter-spacing:.1em; }
+}
+@media (prefers-reduced-motion:reduce) { .live::before { animation:none; } }
