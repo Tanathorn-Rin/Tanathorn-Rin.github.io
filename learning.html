@@ -1,136 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>learning :: tanathorn</title>
-    <meta name="description" content="What Tanathorn is currently learning, with live progress.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>learning :: tanathorn</title>
+<meta name="description" content="What Tanathorn is currently learning, with live progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro { max-width:680px; padding:32px 0 56px; }
+.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
+.intro h1 em { font-style:normal; color:var(--red); }
+.sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
+.scope { color:var(--muted); margin-bottom:8px; }
+.count { color:var(--muted); margin-bottom:34px; }
+.count b { color:var(--white); font-weight:500; }
+.card { background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+
+/* now / next / done */
+.board { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-bottom:14px; background:var(--line); border:1px solid var(--line); }
+.board > div { padding:16px 18px; }
+.board h2 { color:var(--red); font-weight:500; margin-bottom:10px; }
+.board ul { list-style:none; display:grid; gap:8px; font-size:14px; line-height:1.45; }
+.board .done li { color:var(--muted); }
+.board .done li::before { content:'✓ '; color:var(--white); }
+
+/* one card per cert path */
+.paths { display:grid; gap:14px; }
+.path { padding:22px 24px; border:1px solid var(--line); border-left:2px solid var(--red); }
+.path.done { padding:18px 24px; border-left-color:var(--line); }
+.path-head { display:flex; justify-content:space-between; color:var(--red); margin-bottom:10px; }
+.path-head::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 10px var(--red); align-self:center; margin-right:8px; animation:pulse 1.6s infinite; }
+.path-head span { margin-right:auto; }
+.path-head b { color:var(--white); font-weight:500; }
+.done .path-head { color:var(--white); }
+.done .path-head::before { content:'✓'; width:auto; height:auto; border-radius:0; background:none; box-shadow:none; animation:none; }
+.path h3 { font-size:22px; font-weight:700; letter-spacing:-.02em; }
+.note { color:#a7a7b0; font-size:15px; line-height:1.6; margin:6px 0 16px; }
+.done .note { margin-bottom:0; color:var(--muted); }
+.meter { display:block; height:4px; background:rgba(255,255,255,.08); position:relative; overflow:hidden; }
+.meter i { position:absolute; inset:0 auto 0 0; width:0; background:var(--red); box-shadow:0 0 12px rgba(255,0,60,.5); }
+.mods { list-style:none; margin-top:18px; border-top:1px solid var(--line); }
+.mods li { display:grid; grid-template-columns:1fr auto; gap:4px 16px; padding:14px 0; border-bottom:1px solid var(--line); }
+.mods li:last-child { border-bottom:0; padding-bottom:0; }
+.mods b { font-weight:500; font-size:15px; }
+.mods .pct { color:var(--white); }
+.mods .mnote { grid-column:1 / -1; color:var(--muted); font-size:13px; }
+.mods .meter { grid-column:1 / -1; height:3px; margin-top:6px; }
+.mods .meter i { background:rgba(255,0,60,.75); box-shadow:none; }
+
+@media (max-width:860px) {
+  .intro { padding:calc(var(--banner) - 64px) 0 36px; }
+  .intro h1 { font-size:clamp(44px,14vw,64px); }
+  .sub { font-size:16px; }
+  .count { margin-bottom:26px; }
+  .board { grid-template-columns:1fr; }
+  .path, .path.done { padding:18px; }
+  .path h3 { font-size:19px; }
+}
+@media (prefers-reduced-motion:reduce) { .path-head::before { animation:none; } }
+</style>
 </head>
 <body>
-    <main id="view" class="page">
-        <section id="learning" class="section learning">
-            <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/learning</span>$ cat progress.log</p>
-                <h2 class="section-title" data-index="03"><span class="hash">#</span> <span data-i18n="nav.learning">learning</span> <span class="title-sub">// HTB Academy · CJCA + CWES + CPTS · CDSA + COAE</span></h2>
-                <!-- ============================================================
-                     EDIT: each <div class="learn-track"> is one cert / path.
-                     • Completed cert  -> add class "done": header only (name, sub, 100%).
-                     • In-progress     -> keep .learning-grid of .learn-card modules;
-                       set BOTH the .learn-pct and style="--w:NN%"; overall % auto-calcs.
-                ============================================================ -->
-                 <div class="learn-track done">
-                    <div class="track-head">
-                        <div class="track-id">
-                            <span class="track-name">HTB CJCA</span>
-                            <span class="track-note">Certified Junior Cybersecurity Associate · learning path complete (exam pending)</span>
-                        </div>
-                        <span class="track-pct">100%</span>
-                    </div>
-                </div>               
-                
-                <div class="learn-track done">
-                    <div class="track-head">
-                        <div class="track-id">
-                            <span class="track-name">HTB CWES</span>
-                            <span class="track-note">Certified Web Exploitation Specialist · learning path complete (exam pending)</span>
-                        </div>
-                        <span class="track-pct">100%</span>
-                    </div>
-                </div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-                <div class="learn-track done">
-                    <div class="track-head">
-                        <div class="track-id">
-                            <span class="track-name">HTB CPTS</span>
-                            <span class="track-note">Certified Penetration Testing Specialist · learning path complete (exam pending)</span>
-                        </div>
-                        <span class="track-pct">100%</span>
-                    </div>
-                </div>
+<header class="top">
+  <a class="brand" href="index.html">TANATHORN<i>_</i></a>
+  <nav class="mono"><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html" aria-current="page">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></nav>
+  <details class="menu mono"><summary>Menu</summary><div><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html" aria-current="page">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></div></details>
+</header>
 
+<main>
+  <section class="intro">
+    <p class="tag mono">03 / learning</p>
+    <h1>Learning<em>.</em></h1>
+    <p class="sub">What I'm studying, and how far along I am.</p>
+    <p class="scope mono">HTB Academy · CJCA + CWES + CPTS · CDSA + COAE</p>
+    <p class="count mono" id="count"></p>
 
+    <!-- EDIT: the now / next / done board -->
+    <div class="board">
+      <div class="card"><h2 class="mono">▸ Now</h2><ul><li>HTB Certified Defensive Security Analyst</li><li>HTB Certified Offensive AI Expert</li></ul></div>
+      <div class="card"><h2 class="mono">▸ Next</h2><ul><li>OSCP — Offensive Security Certified Professional</li></ul></div>
+      <div class="card done"><h2 class="mono">▸ Done</h2><ul><li>HTB Certified Web Exploitation Specialist</li><li>HTB Certified Penetration Testing Specialist</li><li>HTB Certified Junior Cybersecurity Associate</li></ul></div>
+    </div>
 
-                <div class="learn-track">
-                    <div class="track-head">
-                        <div class="track-id">
-                            <span class="track-name">HTB CDSA</span>
-                            <span class="track-note">Certified Defensive Security Analyst · SIEM operations, log &amp; traffic analysis, threat hunting, incident handling &amp; DFIR</span>
-                        </div>
-                        <span class="track-pct" data-track-pct>—</span>
-                    </div>
-                    <div class="learning-grid">
-                        <!-- EDIT: split this into individual CDSA modules as you go.
-                             Set BOTH the .learn-pct and style="--w:NN%"; the overall % auto-calcs. -->
-                        <div class="learn-card reveal">
-                            <div class="learn-row">
-                                <div class="learn-info">
-                                    <span class="learn-name">CDSA learning path</span>
-                                    <span class="learn-note">HTB Academy — CDSA path</span>
-                                </div>
-                                <span class="learn-pct">70.1%</span>
-                            </div>
-                            <div class="bar"><span class="fill" style="--w:70.1%"></span></div>
-                        </div>
-                    </div>
-                </div>
+    <!-- ============================================================
+         EDIT: each <article class="path"> is one cert / path.
+         • In progress: list its modules; for each module just change the
+           % number. Its bar and the path's overall % update themselves.
+         • Completed: <article class="path done"> with name, note and 100%.
+    ============================================================ -->
+    <div class="paths">
+      <article class="path card">
+        <header class="path-head mono"><span>In progress</span><b data-path-pct>—</b></header>
+        <h3>HTB CDSA</h3>
+        <p class="note">Certified Defensive Security Analyst · SIEM operations, log &amp; traffic analysis, threat hunting, incident handling &amp; DFIR</p>
+        <span class="meter"><i data-path-bar></i></span>
+        <!-- EDIT: split this into individual CDSA modules as you go. -->
+        <ul class="mods">
+          <li><b>CDSA learning path</b><span class="pct mono">70.1%</span><span class="mnote">HTB Academy — CDSA path</span><span class="meter"><i></i></span></li>
+        </ul>
+      </article>
 
-                <div class="learn-track">
-                    <div class="track-head">
-                        <div class="track-id">
-                            <span class="track-name">HTB COAE</span>
-                            <span class="track-note">attacking AI/ML systems · adversarial ML, LLM prompt injection &amp; jailbreaking, AI red-teaming · in progress</span>
-                        </div>
-                        <span class="track-pct" data-track-pct>—</span>
-                    </div>
-                    <div class="learning-grid">
-                        <!-- EDIT: add your COAE modules + progress here as you go (plain text — edit directly).
-                             Set BOTH the .learn-pct and style="--w:NN%"; the overall % auto-calcs. -->
-                        <div class="learn-card reveal">
-                            <div class="learn-row">
-                                <div class="learn-info">
-                                    <span class="learn-name">Introduction to AI Red Teaming</span>
-                                    <span class="learn-note">HTB Academy — COAE path</span>
-                                </div>
-                                <span class="learn-pct">54.8%</span>
-                            </div>
-                            <div class="bar"><span class="fill" style="--w:54.8%"></span></div>
-                        </div>
-                    </div>
-                </div>
+      <article class="path card">
+        <header class="path-head mono"><span>In progress</span><b data-path-pct>—</b></header>
+        <h3>HTB COAE</h3>
+        <p class="note">Attacking AI/ML systems · adversarial ML, LLM prompt injection &amp; jailbreaking, AI red-teaming · in progress</p>
+        <span class="meter"><i data-path-bar></i></span>
+        <!-- EDIT: add your COAE modules + progress here as you go. -->
+        <ul class="mods">
+          <li><b>Introduction to AI Red Teaming</b><span class="pct mono">54.8%</span><span class="mnote">HTB Academy — COAE path</span><span class="meter"><i></i></span></li>
+        </ul>
+      </article>
 
-                <!-- Now / Next / Done quick board -->
-                <div class="board reveal">
-                    <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.now">now</span></h4>
-                        <ul class="board-list">
-                            <!-- EDIT -->
-                            <li>HTB Certified Defensive Security Analyst</li>
-                            <li>HTB Certified Offensive AI Expert</li>
-                        </ul>
-                    </div>
-                    <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.next">next</span></h4>
-                        <ul class="board-list">
-                            <li>OSCP — Offensive Security Certified Professional</li>
-                        </ul>
-                    </div>
-                    <div class="board-col">
-                        <h4 class="board-title"><span class="accent">▸</span> <span data-i18n="board.done">done</span></h4>
-                        <ul class="board-list done">
-                            <li>HTB Certified Web Exploitation Specialist</li>
-                            <li>HTB Certified Penetration Testing Specialist</li>
-                            <li>HTB Certified Junior Cybersecurity Associate</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+      <article class="path card done">
+        <header class="path-head mono"><span>Path complete</span><b>100%</b></header>
+        <h3>HTB CJCA</h3>
+        <p class="note">Certified Junior Cybersecurity Associate · learning path complete (exam pending)</p>
+      </article>
 
-    <script src="script.js"></script>
+      <article class="path card done">
+        <header class="path-head mono"><span>Path complete</span><b>100%</b></header>
+        <h3>HTB CWES</h3>
+        <p class="note">Certified Web Exploitation Specialist · learning path complete (exam pending)</p>
+      </article>
+
+      <article class="path card done">
+        <header class="path-head mono"><span>Path complete</span><b>100%</b></header>
+        <h3>HTB CPTS</h3>
+        <p class="note">Certified Penetration Testing Specialist · learning path complete (exam pending)</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="status mono">
+  <nav class="pager" aria-label="Previous and next page"><a href="ops.html">← 02 current_ops</a><a href="progress.html">04 progress →</a></nav>
+  <span>© <span id="year">2026</span> Tanathorn · all exploits authorized</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// module bars follow their % text; a path's overall % is the average of its modules (as on the old page)
+document.querySelectorAll('.path').forEach(path => {
+  const pcts = [...path.querySelectorAll('.mods li')].map(li => {
+    const p = parseFloat(li.querySelector('.pct').textContent) || 0;
+    li.querySelector('.meter i').style.width = p + '%';
+    return p;
+  });
+  if (!pcts.length) return;
+  const avg = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+  path.querySelector('[data-path-pct]').textContent = avg + '%';
+  path.querySelector('[data-path-bar]').style.width = avg + '%';
+});
+
+const n = sel => document.querySelectorAll(sel).length;
+document.getElementById('count').innerHTML = `<b>${n('.path:not(.done)')}</b> in progress · <b>${n('.path.done')}</b> paths complete`;
+</script>
+<script type="module">
+import { particleField } from './assets/particles.js';
+particleField(document.getElementById('scene'), 'book');
+</script>
 </body>
 </html>
