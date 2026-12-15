@@ -1,66 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>arsenal :: tanathorn</title>
-    <meta name="description" content="Tanathorn's arsenal — tools and technologies.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arsenal :: tanathorn</title>
+<meta name="description" content="Tanathorn's arsenal — tools and technologies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro { max-width:720px; padding:32px 0 56px; }
+.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
+.intro h1 em { font-style:normal; color:var(--red); }
+.sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
+.count { color:var(--muted); margin-bottom:26px; }
+.count b { color:var(--white); font-weight:500; }
+
+/* skill level: data-level="1"–"4" draws a label and a 4-segment meter */
+[data-level]::before, .lvl-none::before { color:var(--muted); font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+[data-level]::after, .lvl-none::after { content:''; width:52px; height:6px;
+  background:linear-gradient(90deg, var(--red) var(--fill, 0%), rgba(255,255,255,.12) 0);
+  -webkit-mask:repeating-linear-gradient(90deg, #000 0 11.5px, transparent 11.5px 13.5px); mask:repeating-linear-gradient(90deg, #000 0 11.5px, transparent 11.5px 13.5px); }
+[data-level="1"] { --fill:25%; }  [data-level="1"]::before { content:'basic'; }
+[data-level="2"] { --fill:50%; }  [data-level="2"]::before { content:'intermediate'; }
+[data-level="3"] { --fill:75%; }  [data-level="3"]::before { content:'proficient'; }
+[data-level="4"] { --fill:100%; } [data-level="4"]::before { content:'advanced'; }
+.lvl-none::before { content:''; } /* no level yet: keep the label slot so the meter lines up */
+[data-learning] span::after { content:'learning'; }
+[data-learning] span::after, .learn-key { margin-left:8px; padding:2px 6px; border:1px solid rgba(255,0,60,.55); color:var(--red); font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; vertical-align:2px; }
+
+.legend { display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; list-style:none; margin-bottom:30px; }
+.legend li { display:flex; align-items:center; gap:8px; }
+.legend li::after { order:-1; }
+.legend .learn-key { margin-left:0; }
+
+/* one card per category */
+.cats { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.cat { padding:20px 22px; border:1px solid var(--line); background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.cat h2 { display:flex; justify-content:space-between; color:var(--red); font-weight:500; margin-bottom:8px; }
+.cat h2 span { color:var(--muted); }
+.tools { list-style:none; }
+.tools li { display:grid; grid-template-columns:1fr auto 52px; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:13.5px; }
+.tools li:last-child { border-bottom:0; padding-bottom:0; }
+.tools li::before { order:1; }
+.tools li::after { order:2; }
+
+@media (max-width:860px) {
+  .intro { padding:calc(var(--banner) - 64px) 0 36px; }
+  .intro h1 { font-size:clamp(44px,14vw,64px); }
+  .sub { font-size:16px; }
+  .cats { grid-template-columns:1fr; }
+  .cat { padding:18px; }
+}
+</style>
 </head>
 <body>
-    <main id="view" class="page">
-        <section id="arsenal" class="section arsenal">
-            <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/arsenal</span>$ ls tools/</p>
-                <h2 class="section-title" data-index="04"><span class="hash">#</span> <span data-i18n="nav.arsenal">arsenal</span> <span class="title-sub" data-i18n-html="arsenal.sub">// tools &amp; tech</span></h2>
-                <p class="arsenal-legend">
-                    <span class="tag lvl-1">basic</span>
-                    <span class="tag lvl-2">intermediate</span>
-                    <span class="tag lvl-3">proficient</span>
-                    <span class="tag lvl-4">advanced</span>
-                    <span class="legend-sep">·</span>
-                    <span class="tag learning">learning</span>
-                </p>
-                <div class="arsenal-grid">
-                    <!-- EDIT: per tool set "tag lvl-1..4" (1 basic → 4 advanced). Add "learning" for one you're studying now. -->
-                    <div class="arsenal-card reveal">
-                        <h3 class="arsenal-cat" data-i18n-html="ars.recon">recon &amp; scanning</h3>
-                        <div class="tags">
-                            <span class="tag lvl-2">nmap</span><span class="tag lvl-3">gobuster</span>
-                            <span class="tag lvl-2">ffuf</span><span class="tag lvl-1">amass</span>
-                        </div>
-                    </div>
-                    <div class="arsenal-card reveal">
-                        <h3 class="arsenal-cat" data-i18n="ars.exploit">exploitation</h3>
-                        <div class="tags">
-                            <span class="tag lvl-3">burp suite</span><span class="tag lvl-1">metasploit</span>
-                            <span class="tag lvl-1">sqlmap</span><span class="tag lvl-2">hydra</span>
-                            <span class="tag lvl-2">john</span><span class="tag lvl-2 learning">hashcat</span>
-                        </div>
-                    </div>
-                    <div class="arsenal-card reveal">
-                        <h3 class="arsenal-cat" data-i18n="ars.post">post-exploitation</h3>
-                        <div class="tags">
-                            <span class="tag lvl-2">linpeas</span><span class="tag lvl-2">winpeas</span>
-                            <span class="tag learning">bloodhound</span><span class="tag lvl-2 learning">mimikatz</span>
-                        </div>
-                    </div>
-                    <div class="arsenal-card reveal">
-                        <h3 class="arsenal-cat" data-i18n-html="ars.lang">languages &amp; os</h3>
-                        <div class="tags">
-                            <span class="tag lvl-3">kali linux</span><span class="tag lvl-3">python</span>
-                            <span class="tag lvl-2">bash</span><span class="tag lvl-1">powershell</span>
-                            <span class="tag lvl-3">c</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-    <script src="script.js"></script>
+<header class="top">
+  <a class="brand" href="index.html">TANATHORN<i>_</i></a>
+  <nav class="mono"><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html" aria-current="page">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></nav>
+  <details class="menu mono"><summary>Menu</summary><div><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html" aria-current="page">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></div></details>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="tag mono">05 / arsenal</p>
+    <h1>Arsenal<em>.</em></h1>
+    <p class="sub">Tools &amp; tech.</p>
+    <p class="count mono" id="count"></p>
+    <ul class="legend" aria-label="Skill levels">
+      <li data-level="1"></li><li data-level="2"></li><li data-level="3"></li><li data-level="4"></li><li><span class="learn-key">learning</span></li>
+    </ul>
+
+    <!-- ============================================================
+         EDIT: one <li> per tool.
+         data-level="1".."4" = basic, intermediate, proficient, advanced.
+         Add data-learning to a tool you're studying right now.
+    ============================================================ -->
+    <div class="cats">
+      <section class="cat">
+        <h2 class="mono">Recon &amp; scanning <span></span></h2>
+        <ul class="tools">
+          <li data-level="2"><span>nmap</span></li>
+          <li data-level="3"><span>gobuster</span></li>
+          <li data-level="2"><span>ffuf</span></li>
+          <li data-level="1"><span>amass</span></li>
+        </ul>
+      </section>
+      <section class="cat">
+        <h2 class="mono">Exploitation <span></span></h2>
+        <ul class="tools">
+          <li data-level="3"><span>burp suite</span></li>
+          <li data-level="1"><span>metasploit</span></li>
+          <li data-level="1"><span>sqlmap</span></li>
+          <li data-level="2"><span>hydra</span></li>
+          <li data-level="2"><span>john</span></li>
+          <li data-level="2" data-learning><span>hashcat</span></li>
+        </ul>
+      </section>
+      <section class="cat">
+        <h2 class="mono">Post-exploitation <span></span></h2>
+        <ul class="tools">
+          <li data-level="2"><span>linpeas</span></li>
+          <li data-level="2"><span>winpeas</span></li>
+          <li class="lvl-none" data-learning><span>bloodhound</span></li>
+          <li data-level="2" data-learning><span>mimikatz</span></li>
+        </ul>
+      </section>
+      <section class="cat">
+        <h2 class="mono">Languages &amp; OS <span></span></h2>
+        <ul class="tools">
+          <li data-level="3"><span>kali linux</span></li>
+          <li data-level="3"><span>python</span></li>
+          <li data-level="2"><span>bash</span></li>
+          <li data-level="1"><span>powershell</span></li>
+          <li data-level="3"><span>c</span></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="status mono">
+  <nav class="pager" aria-label="Previous and next page"><a href="progress.html">← 04 progress</a><a href="roadmap.html">06 roadmap →</a></nav>
+  <span>© <span id="year">2026</span> Tanathorn · all exploits authorized</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// counts come from the lists above, so they stay right as you edit
+document.querySelectorAll('.cat').forEach(c => { c.querySelector('h2 span').textContent = c.querySelectorAll('.tools li').length; });
+const n = sel => document.querySelectorAll(sel).length;
+document.getElementById('count').innerHTML = `<b>${n('.tools li')}</b> tools · <b>${n('.cat')}</b> categories · <b>${n('.tools [data-learning]')}</b> learning now`;
+</script>
+<script type="module">
+import { particleField } from './assets/particles.js';
+particleField(document.getElementById('scene'), 'terminal');
+</script>
 </body>
 </html>
