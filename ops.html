@@ -1,113 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>current_ops :: tanathorn</title>
-    <meta name="description" content="Current operations — projects Tanathorn is working on right now.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>current_ops :: tanathorn</title>
+<meta name="description" content="Current operations — projects Tanathorn is working on right now.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro { max-width:680px; padding:32px 0 56px; }
+.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
+.intro h1 em { font-style:normal; color:var(--red); }
+.sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
+.count { color:var(--muted); margin-bottom:34px; }
+.count b { color:var(--white); font-weight:500; }
+
+/* one card per operation */
+.ops { display:grid; gap:14px; }
+.op { padding:22px 24px; background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line); border-left:2px solid var(--line); }
+.op.st-active { border-left-color:var(--red); }
+.op-head { display:flex; justify-content:space-between; color:var(--muted); margin-bottom:12px; }
+.op-status::before { margin-right:8px; }
+.st-active .op-status { color:var(--red); }
+.st-active .op-status::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 10px var(--red); vertical-align:middle; animation:pulse 1.6s infinite; }
+.st-done .op-status { color:var(--white); }
+.st-done .op-status::before { content:'✓'; }
+.st-paused .op-status::before { content:'‖'; }
+.op h2 { font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.25; margin-bottom:10px; }
+.desc { color:#a7a7b0; font-size:15px; line-height:1.7; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.desc.open { display:block; }
+.more { margin-top:6px; padding:0; border:0; background:none; color:var(--white); cursor:pointer; text-decoration:underline 1px var(--red); text-underline-offset:5px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:16px 0 18px; }
+.chips li { padding:5px 10px; border:1px solid var(--line); font-size:10.5px; letter-spacing:.08em; text-transform:none; }
+.bar { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px; color:var(--muted); }
+.bar b { color:var(--white); font-weight:500; min-width:4ch; text-align:right; }
+.track { height:4px; background:rgba(255,255,255,.08); position:relative; overflow:hidden; }
+.track i { position:absolute; inset:0 auto 0 0; background:var(--white); }
+.st-active .track i { background:var(--red); box-shadow:0 0 12px rgba(255,0,60,.5); }
+
+@media (max-width:860px) {
+  .intro { padding:calc(var(--banner) - 64px) 0 36px; }
+  .intro h1 { font-size:clamp(44px,14vw,64px); }
+  .sub { font-size:16px; }
+  .count { margin-bottom:26px; }
+  .op { padding:18px; }
+  .op h2 { font-size:19px; }
+}
+@media (prefers-reduced-motion:reduce) { .st-active .op-status::before { animation:none; } }
+</style>
 </head>
 <body>
-    <main id="view" class="page">
-        <section id="ops" class="section ops">
-            <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/current_ops</span>$ ls -la</p>
-                <h2 class="section-title" data-index="02"><span class="hash">#</span> current_ops <span class="title-sub" data-i18n-html="ops.sub">// what I'm working on right now</span></h2>
-                <div class="ops-grid">
-                    <!-- ============================================================
-                         EDIT: each <article> is one current project / operation.
-                         status options (class): status-active | status-paused | status-done
-                    ============================================================ -->
-                    <article class="op-card reveal">
-                        <div class="op-head">
-                            <span class="op-tag status-done" data-i18n="ops.done">✓ DONE</span>
-                            <span class="op-id">OP-001</span>
-                        </div>
-                        <h3 class="op-title" data-i18n="ops.op1.title">HTB CJCA Preparation</h3>
-                        <p class="op-desc clamp" data-i18n="ops.op1.desc">HTB Certified Junior Cybersecurity Associate (HTB CJCA) is a highly hands-on certification that assesses the candidates’
-                            cybersecurity assessment skills. HTB Certified Junior Cybersecurity Associate holders demonstrate foundational technical competency across
-                            both offensive and defensive cybersecurity domains. They are equipped to identify common vulnerabilities, perform basic (post-)exploitation, and recognize potential security gaps. 
-                            They are also capable of conducting SIEM-assisted security monitoring, analyzing network traffic and logs, and detecting intrusions. With hands-on experience in these areas and a hybrid skill set, 
-                            they can assess and report on security issues in enterprise environments.</p>
-                        <div class="op-meta">
-                            <span class="chip">enumeration</span>
-                            <span class="chip">privesc</span>
-                            <span class="chip">linux</span>
-                        </div>
-                        <div class="op-progress">
-                            <div class="op-progress-head"><span data-i18n="ops.progress">progress</span><span>100%</span></div>
-                            <div class="bar"><span class="fill" style="--w:100%"></span></div>
-                        </div>
-                    </article>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-                    <article class="op-card reveal">
-                        <div class="op-head">
-                            <span class="op-tag status-done" data-i18n="ops.done">✓ DONE</span>
-                            <span class="op-id">OP-002</span>
-                        </div>
-                        <h3 class="op-title" data-i18n="ops.op2.title">Web App Pentest Lab</h3>
-                        <p class="op-desc clamp" data-i18n="ops.op2.desc">Building a deliberately vulnerable web app with OWASP Top 10 (SQLi, XSS, SSRF, IDOR).</p>
-                        <div class="op-meta">
-                            <span class="chip">burp suite</span>
-                            <span class="chip">owasp</span>
-                            <span class="chip">python</span>
-                        </div>
-                        <div class="op-progress">
-                            <div class="op-progress-head"><span data-i18n="ops.progress">progress</span><span>100%</span></div>
-                            <div class="bar"><span class="fill" style="--w:100%"></span></div>
-                        </div>
-                    </article>
+<header class="top">
+  <a class="brand" href="index.html">TANATHORN<i>_</i></a>
+  <nav class="mono"><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html" aria-current="page">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></nav>
+  <details class="menu mono"><summary>Menu</summary><div><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html" aria-current="page">current_ops</a><a href="learning.html">learning</a><a href="progress.html">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></div></details>
+</header>
 
-                    <article class="op-card reveal">
-                        <div class="op-head">
-                            <span class="op-tag status-active" data-i18n="ops.active">● ACTIVE</span>
-                            <span class="op-id">OP-003</span>
-                        </div>
-                        <h3 class="op-title" data-i18n="ops.op3.title">HTB Certified Offensive AI Expert Preparation</h3>
-                        <p class="op-desc clamp" data-i18n="ops.op3.desc">HTB COAE is a hands-on certification assessing knowledge
-                             gained by a curriculum co-developed with Google on identifying and exploiting vulnerabilities 
-                             in AI and ML systems. Certification holders demonstrate competency in adversarial machine learning,
-                             LLM prompt injection and jailbreaking, LLM output exploitation, AI application and system security, AI defense, 
-                             and AI privacy. The curriculum aligns with Google's SAIF, the OWASP ML Security Top 10, OWASP Agentic Top 10, 
-                             and OWASP Top 10 for LLM Applications 2025. Holders can also conduct professional AI red-team assessments and write client-ready reports.</p>
-                        <div class="op-meta">
-                            <span class="chip">prompt injection</span>
-                            <span class="chip">adversarial ml</span>
-                            <span class="chip">llm</span>
-                        </div>
-                        <div class="op-progress">
-                            <div class="op-progress-head"><span data-i18n="ops.progress">progress</span><span>0%</span></div>
-                            <div class="bar"><span class="fill" style="--w:0%"></span></div>
-                        </div>
-                    </article>
+<main>
+  <section class="intro">
+    <p class="tag mono">02 / current_ops</p>
+    <h1>Current ops<em>.</em></h1>
+    <p class="sub">What I'm working on right now.</p>
+    <p class="count mono" id="count"></p>
 
-                    <article class="op-card reveal">
-                        <div class="op-head">
-                            <span class="op-tag status-active" data-i18n="ops.active">● ACTIVE</span>
-                            <span class="op-id">OP-004</span>
-                        </div>
-                        <h3 class="op-title" data-i18n="ops.op4.title">Vulnerable Web App Practice</h3>
-                        <p class="op-desc clamp" data-i18n="ops.op4.desc">Hands-on practice against deliberately vulnerable web apps — OWASP Juice Shop, DVWA, and WebGoat —
-                            drilling the OWASP Top 10: SQL injection, XSS, CSRF, broken access control, SSRF, and insecure deserialization.
-                            Findings and write-ups feed the blog.</p>
-                        <div class="op-meta">
-                            <span class="chip">juice shop</span>
-                            <span class="chip">dvwa</span>
-                            <span class="chip">webgoat</span>
-                        </div>
-                        <div class="op-progress">
-                            <div class="op-progress-head"><span data-i18n="ops.progress">progress</span><span>30%</span></div>
-                            <div class="bar"><span class="fill" style="--w:30%"></span></div>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-    </main>
+    <!-- ============================================================
+         EDIT: each <article> is one operation.
+         status class: st-active | st-paused | st-done (and change the label text to match)
+         progress: set the width on <i> and the number in <b>
+    ============================================================ -->
+    <div class="ops">
+      <article class="op st-active">
+        <header class="op-head mono"><span class="op-status">Active</span><span>OP-004</span></header>
+        <h2>Vulnerable Web App Practice</h2>
+        <p class="desc">Hands-on practice against deliberately vulnerable web apps — OWASP Juice Shop, DVWA, and WebGoat — drilling the OWASP Top 10: SQL injection, XSS, CSRF, broken access control, SSRF, and insecure deserialization. Findings and write-ups feed the blog.</p>
+        <ul class="chips mono"><li>juice shop</li><li>dvwa</li><li>webgoat</li></ul>
+        <div class="bar mono"><span>Progress</span><span class="track"><i style="width:30%"></i></span><b>30%</b></div>
+      </article>
 
-    <script src="script.js"></script>
+      <article class="op st-active">
+        <header class="op-head mono"><span class="op-status">Active</span><span>OP-003</span></header>
+        <h2>HTB Certified Offensive AI Expert Preparation</h2>
+        <p class="desc">HTB COAE is a hands-on certification assessing knowledge gained by a curriculum co-developed with Google on identifying and exploiting vulnerabilities in AI and ML systems. Certification holders demonstrate competency in adversarial machine learning, LLM prompt injection and jailbreaking, LLM output exploitation, AI application and system security, AI defense, and AI privacy. The curriculum aligns with Google's SAIF, the OWASP ML Security Top 10, OWASP Agentic Top 10, and OWASP Top 10 for LLM Applications 2025. Holders can also conduct professional AI red-team assessments and write client-ready reports.</p>
+        <ul class="chips mono"><li>prompt injection</li><li>adversarial ml</li><li>llm</li></ul>
+        <div class="bar mono"><span>Progress</span><span class="track"><i style="width:0%"></i></span><b>0%</b></div>
+      </article>
+
+      <article class="op st-done">
+        <header class="op-head mono"><span class="op-status">Done</span><span>OP-002</span></header>
+        <h2>Web App Pentest Lab</h2>
+        <p class="desc">Building a deliberately vulnerable web app with OWASP Top 10 (SQLi, XSS, SSRF, IDOR).</p>
+        <ul class="chips mono"><li>burp suite</li><li>owasp</li><li>python</li></ul>
+        <div class="bar mono"><span>Progress</span><span class="track"><i style="width:100%"></i></span><b>100%</b></div>
+      </article>
+
+      <article class="op st-done">
+        <header class="op-head mono"><span class="op-status">Done</span><span>OP-001</span></header>
+        <h2>HTB CJCA Preparation</h2>
+        <p class="desc">HTB Certified Junior Cybersecurity Associate (HTB CJCA) is a highly hands-on certification that assesses the candidates’ cybersecurity assessment skills. HTB Certified Junior Cybersecurity Associate holders demonstrate foundational technical competency across both offensive and defensive cybersecurity domains. They are equipped to identify common vulnerabilities, perform basic (post-)exploitation, and recognize potential security gaps. They are also capable of conducting SIEM-assisted security monitoring, analyzing network traffic and logs, and detecting intrusions. With hands-on experience in these areas and a hybrid skill set, they can assess and report on security issues in enterprise environments.</p>
+        <ul class="chips mono"><li>enumeration</li><li>privesc</li><li>linux</li></ul>
+        <div class="bar mono"><span>Progress</span><span class="track"><i style="width:100%"></i></span><b>100%</b></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="status mono">
+  <nav class="pager" aria-label="Previous and next page"><a href="about.html">← 01 whoami</a><a href="learning.html">03 learning →</a></nav>
+  <span>© <span id="year">2026</span> Tanathorn · all exploits authorized</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// "2 active · 2 done", counted from the cards above
+const n = s => document.querySelectorAll('.op.' + s).length;
+document.getElementById('count').innerHTML = [['st-active', 'active'], ['st-paused', 'paused'], ['st-done', 'done']]
+  .filter(([s]) => n(s)).map(([s, label]) => `<b>${n(s)}</b> ${label}`).join(' · ');
+
+// long descriptions show 3 lines plus a "Read more" toggle
+document.fonts.ready.then(() => document.querySelectorAll('.desc').forEach(p => {
+  if (p.scrollHeight <= p.clientHeight + 2) return;
+  const b = document.createElement('button');
+  b.className = 'more mono'; b.textContent = 'Read more'; b.setAttribute('aria-expanded', 'false');
+  b.addEventListener('click', () => {
+    const open = p.classList.toggle('open');
+    b.textContent = open ? 'Show less' : 'Read more';
+    b.setAttribute('aria-expanded', open);
+  });
+  p.after(b);
+}));
+</script>
+<script type="module">
+import { particleField } from './assets/particles.js';
+particleField(document.getElementById('scene'), 'padlock');
+</script>
 </body>
 </html>
