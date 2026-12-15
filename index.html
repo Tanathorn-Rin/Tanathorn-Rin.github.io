@@ -69,11 +69,25 @@ main { position:relative; z-index:5; flex:1; display:grid; grid-template-rows:1f
 .status .stats { display:flex; flex-wrap:wrap; gap:6px 22px; }
 
 @media (max-width:1100px) { .top nav { display:none; } .menu { display:block; } }
+.now { display:none; }
+
+/* phones: the 3D becomes a banner above the text instead of a fixed background behind it */
 @media (max-width:860px) {
   .top, main, .status { padding-left:18px; padding-right:18px; }
-  .dir { grid-template-columns:1fr 1fr; }
-  .dir a { padding:14px; }
-  .status { flex-direction:column; gap:8px; }
+  #scene { position:absolute; top:0; height:52vh; height:52svh;
+           -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent); }
+  .vignette, .wide-only { display:none; }
+  .now { display:block; position:absolute; z-index:6; left:0; right:0; top:calc(52vh - 34px); top:calc(52svh - 34px); text-align:center; color:var(--muted); text-decoration:none; transition:opacity .3s; }
+  .now b { color:var(--red); font-weight:500; }
+  .now:empty { opacity:0; }
+  main { grid-template-rows:auto auto; }
+  .hero { padding:calc(52vh - 64px) 0 32px; padding-top:calc(52svh - 64px); }
+  .hero h1 { font-size:clamp(40px,13vw,56px); }
+  .lead { font-size:16px; margin:20px 0 26px; }
+  .dir { grid-template-columns:1fr; margin-bottom:20px; }
+  .dir a { grid-template-columns:26px auto 1fr auto; align-items:center; column-gap:10px; padding:15px 14px; }
+  .dir .d { grid-column:auto; text-align:right; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .status { flex-direction:column; gap:10px; padding-top:16px; padding-bottom:20px; font-size:10px; letter-spacing:.1em; }
 }
 @media (prefers-reduced-motion:reduce) { .live::before { animation:none; } }
 </style>
@@ -81,6 +95,8 @@ main { position:relative; z-index:5; flex:1; display:grid; grid-template-rows:1f
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette"></div>
+<!-- phones only: names the page whose icon the particles are showing -->
+<a class="now mono" id="now" href="index.html" aria-hidden="true" tabindex="-1"></a>
 
 <header class="top">
   <a class="brand" href="index.html">TANATHORN<i>_</i></a>
@@ -90,7 +106,7 @@ main { position:relative; z-index:5; flex:1; display:grid; grid-template-rows:1f
 
 <main>
   <section class="hero">
-    <p class="tag mono"><span class="live">Online</span> · offensive security · penetration testing</p>
+    <p class="tag mono"><span class="live">Online</span> · offensive security<span class="wide-only"> · penetration testing</span></p>
     <h1>Silent.<br>Patient.<br><em>Persistent.</em></h1>
     <p class="lead">I'm Tanathorn, and I'm training to be a penetration tester. I've finished the HTB CPTS, CWES and CJCA paths, I'm working through Offensive AI Expert now, and OSCP is next. This site is my lab notebook.</p>
     <div class="ctas"><a class="btn primary" href="about.html">whoami</a><a class="btn" href="contact.html">Get in touch</a></div>
@@ -145,7 +161,8 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1
 camera.position.z = 11;
 
 /* ---------- particle targets: a globe, then one icon per page ---------- */
-const N = 4200, S = 256, SIZE = 5;
+const phone = matchMedia('(max-width: 860px)'); // must match the CSS breakpoint
+const N = phone.matches ? 2600 : 4200, S = 256, SIZE = 5; // fewer particles on phones
 const make = draw => { // draw a 2D icon, then sample its pixels into particle targets (red pixels → red particles)
   const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round';
@@ -213,7 +230,7 @@ const geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 const group = new THREE.Group();
-group.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, map: (() => {
+group.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: phone.matches ? 0.068 : 0.05, vertexColors: true, map: (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   rg.addColorStop(0, '#fff'); rg.addColorStop(0.4, 'rgba(255,255,255,.8)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
@@ -230,7 +247,11 @@ const show = i => {
   from.pos.set(pos); from.col.set(col); // morph from wherever the particles are right now
   target = i; startedAt = clock.elapsedTime;
   links.forEach(a => a.classList.toggle('on', +a.dataset.shape === i));
+  const link = links.find(a => +a.dataset.shape === i); // phone caption under the banner
+  now.innerHTML = link ? `<b>${link.querySelector('.n').textContent}</b> / ${link.querySelector('b').textContent} →` : '';
+  if (link) now.href = link.getAttribute('href');
 };
+const now = document.getElementById('now');
 links.forEach(a => {
   const enter = () => { hovering = true; show(+a.dataset.shape); };
   a.addEventListener('pointerenter', enter);
@@ -243,22 +264,31 @@ const IDLE_STEP = 3.2; // seconds per stop while nobody is hovering: globe → e
 
 /* ---------- loop ---------- */
 const mouse = new THREE.Vector2(2, 2), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
-addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)));
-const resize = () => {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
+addEventListener('pointermove', e => { // a real mouse only: on touch screens the finger would leave a hole in the particles
+  if (e.pointerType === 'mouse') mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1));
+});
+const canvas = renderer.domElement;
+const resize = () => { // the canvas is full-screen on desktop and a banner on phones
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
 };
-addEventListener('resize', resize);
+new ResizeObserver(resize).observe(canvas);
 resize();
+let visible = true;
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas); // stop once the phone banner scrolls away
 
 renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime();
+  if (!visible) return;
   if (hovering) nextTour = t + IDLE_STEP;
   else if (!reduce && t > nextTour) { tour = (tour + 1) % shapes.length; show(tour); nextTour = t + IDLE_STEP; }
 
-  const wide = camera.aspect > 1.1;
-  group.position.set(wide ? 3.4 : 0, wide ? 0.5 : 1.2, 0);
+  const wide = !phone.matches && camera.aspect > 1.1;
+  group.position.set(wide ? 3.4 : 0, wide ? 0.5 : phone.matches ? 0.2 : 1.2, 0);
+  group.scale.setScalar(phone.matches ? 1.2 : 1);
   let cx = 99, cy = 99;
   ray.setFromCamera(mouse, camera);
   if (mouse.x <= 1 && ray.ray.intersectPlane(plane, hit)) { cx = hit.x - group.position.x; cy = hit.y - group.position.y; }
