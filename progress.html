@@ -1,27 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>progress :: tanathorn</title>
-    <meta name="description" content="Live training progress — HTB Academy certification, PortSwigger Web Security Academy, and Hack The Box machines.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress :: tanathorn</title>
+<meta name="description" content="Live training progress — HTB Academy certification, PortSwigger Web Security Academy, and Hack The Box machines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro { max-width:720px; padding:32px 0 56px; }
+.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
+.intro h1 em { font-style:normal; color:var(--red); }
+.sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
+.meta { color:var(--muted); margin-bottom:34px; }
+.meta b { color:var(--white); font-weight:500; }
+.card { background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.note { color:var(--muted); }
+
+/* headline numbers */
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-bottom:14px; background:var(--line); border:1px solid var(--line); }
+.kpis div { padding:16px 18px; }
+.kpis b { display:block; font-size:30px; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+.kpis small { font-size:15px; font-weight:500; color:var(--muted); }
+.kpis span { display:block; margin-top:6px; color:var(--muted); font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+
+/* HTB Academy + PortSwigger panels */
+.panel { padding:22px 24px; margin-bottom:14px; border:1px solid var(--line); }
+.panel-head { display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
+.panel h2 { font-size:22px; font-weight:700; letter-spacing:-.02em; }
+.badge { padding:3px 8px; border:1px solid var(--line); color:var(--white); }
+.panel-sub { color:var(--muted); margin:8px 0 16px; line-height:1.6; }
+.meter { display:block; grid-column:1 / -1; height:3px; background:rgba(255,255,255,.08); position:relative; overflow:hidden; }
+.meter i { position:absolute; inset:0 auto 0 0; background:var(--red); box-shadow:0 0 10px rgba(255,0,60,.45); }
+.done .meter i { background:var(--white); box-shadow:none; }
+.certs { list-style:none; border-top:1px solid var(--line); }
+.certs li { display:grid; grid-template-columns:1fr auto; gap:7px 16px; padding:13px 0; border-bottom:1px solid var(--line); }
+.certs li:last-child { border-bottom:0; padding-bottom:0; }
+.certs .name { color:#a7a7b0; font-size:14px; }
+.certs .name b { color:var(--white); font-size:15px; font-weight:600; margin-right:6px; }
+.certs .pct { color:var(--red); }
+.certs .done .pct { color:var(--white); }
+.extra { grid-column:1 / -1; color:var(--muted); font-size:12.5px; line-height:1.6; }
+.overall { display:grid; grid-template-columns:1fr auto; gap:8px 16px; margin-bottom:14px; }
+.overall b { color:var(--red); font-weight:500; }
+.overall .meter { height:4px; }
+.topics { list-style:none; display:grid; grid-template-columns:1fr 1fr; column-gap:28px; }
+.topics li { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+.topics li > .mono { color:var(--muted); }
+.topics .done > span:first-child::before { content:'✓ '; color:var(--white); }
+
+@media (max-width:860px) {
+  .intro { padding:calc(var(--banner) - 64px) 0 36px; }
+  .intro h1 { font-size:clamp(44px,14vw,64px); }
+  .sub { font-size:16px; }
+  .meta { margin-bottom:26px; }
+  .kpis { grid-template-columns:1fr 1fr; }
+  .panel { padding:18px; }
+  .panel h2 { font-size:19px; }
+  .topics { grid-template-columns:1fr; }
+}
+</style>
 </head>
 <body>
-    <main id="view" class="page">
-        <section id="progress" class="section progress">
-            <div class="container">
-                <p class="page-crumb">visitor@tanathorn:<span class="accent">~/progress</span>$ ./sync_stats.sh --pull</p>
-                <h2 class="section-title" data-index="07"><span class="hash">#</span> <span data-i18n="nav.progress">progress</span> <span class="title-sub" data-i18n-html="progress.sub">// live training stats</span></h2>
-                <!-- Rendered by script.js from data/progress.json -->
-                <div id="progress-root"><p class="muted">syncing stats…</p></div>
-            </div>
-        </section>
-    </main>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-    <script src="script.js"></script>
+<header class="top">
+  <a class="brand" href="index.html">TANATHORN<i>_</i></a>
+  <nav class="mono"><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html" aria-current="page">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></nav>
+  <details class="menu mono"><summary>Menu</summary><div><a href="index.html">home</a><a href="about.html">whoami</a><a href="ops.html">current_ops</a><a href="learning.html">learning</a><a href="progress.html" aria-current="page">progress</a><a href="arsenal.html">arsenal</a><a href="roadmap.html">roadmap</a><a href="blog.html">blog</a><a href="contact.html">contact</a></div></details>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="tag mono">04 / progress</p>
+    <h1>Progress<em>.</em></h1>
+    <p class="sub">Live training stats.</p>
+    <p class="meta mono" id="meta">Live from data/progress.json</p>
+    <!-- Everything below is drawn from data/progress.json: update that file, not this page. -->
+    <div id="root"><p class="note mono">Syncing stats…</p></div>
+  </section>
+</main>
+
+<footer class="status mono">
+  <nav class="pager" aria-label="Previous and next page"><a href="learning.html">← 03 learning</a><a href="arsenal.html">05 arsenal →</a></nav>
+  <span>© <span id="year">2026</span> Tanathorn · all exploits authorized</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const meter = pct => `<span class="meter"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"></i></span>`;
+const kpi = (value, label) => `<div class="card"><b>${value}</b><span>${label}</span></div>`;
+const root = document.getElementById('root');
+
+fetch('data/progress.json', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  .then(d => {
+    // PortSwigger totals are summed from the topics, as on the old page
+    const ps = d.portswigger || {}, topics = ps.by_topic || [];
+    let solved = ps.solved || 0, total = ps.total || 0;
+    if (topics.length) {
+      solved = topics.reduce((s, t) => s + (t.solved || 0), 0);
+      total = topics.reduce((s, t) => s + (t.total || 0), 0);
+    }
+    const psPct = total ? Math.round(solved / total * 100) : (ps.progress || 0);
+    const paths = [].concat(d.htb_academy || []), labs = d.htb_labs || {};
+    const done = paths.filter(a => (a.path_progress || 0) >= 100).length;
+    if (d.updated) document.getElementById('meta').innerHTML = `Live from data/progress.json · last updated <b>${esc(d.updated)}</b>`;
+
+    let h = '<div class="kpis">';
+    if (d.paths_done != null || paths.length) h += kpi(d.paths_done ?? done, 'Paths completed');
+    if (labs.machines_owned != null) h += kpi(labs.machines_owned + (labs.machines_total ? `<small>/${labs.machines_total}</small>` : ''), 'HTB machines');
+    if (labs.rank) h += kpi(esc(labs.rank), 'HTB rank');
+    if (total) h += kpi(`${solved}<small>/${total}</small>`, 'PortSwigger labs');
+    h += '</div>';
+
+    if (paths.length) {
+      const inProgressFirst = [...paths].sort((a, b) => ((a.path_progress || 0) >= 100) - ((b.path_progress || 0) >= 100));
+      h += `<article class="panel card"><header class="panel-head"><h2>HTB Academy</h2><span class="badge mono">${done}/${paths.length}</span></header>
+        <p class="panel-sub mono">Job-role learning paths</p><ul class="certs">`;
+      inProgressFirst.forEach(a => {
+        const p = a.path_progress || 0, full = p >= 100;
+        h += `<li class="${full ? 'done' : ''}"><span class="name"><b>${esc(a.cert || '')}</b>${a.cert_full ? esc(a.cert_full) : ''}</span>
+          <span class="pct mono">${full ? '✓ 100%' : p + '%'}</span>${meter(p)}`;
+        const stats = [];
+        if (a.modules_done != null) stats.push(a.modules_done + (a.modules_total ? '/' + a.modules_total : '') + ' modules');
+        if (a.cubes != null) stats.push(a.cubes + ' cubes');
+        if (!full && stats.length) h += `<span class="extra mono">${stats.join(' · ')}</span>`;
+        if (!full && a.recent_modules?.length) h += `<span class="extra">Recent modules: ${a.recent_modules.map(esc).join(', ')}</span>`;
+        h += '</li>';
+      });
+      h += '</ul></article>';
+    }
+
+    if (topics.length) {
+      const complete = topics.filter(t => t.total && (t.solved || 0) >= t.total).length;
+      h += `<article class="panel card"><header class="panel-head"><h2>PortSwigger</h2><span class="badge mono">${solved}/${total}</span></header>
+        <p class="panel-sub mono">Web Security Academy · labs by topic · ${complete} of ${topics.length} topics at 100%</p>
+        <div class="overall"><span class="mono">Labs solved</span><b class="mono">${psPct}%</b>${meter(psPct)}</div><ul class="topics">`;
+      topics.forEach(t => {
+        const s = t.solved || 0, n = t.total || 0, p = n ? Math.round(s / n * 100) : 0;
+        h += `<li class="${p >= 100 ? 'done' : ''}"><span>${esc(t.name)}</span><span class="mono">${s}/${n}</span>${meter(p)}</li>`;
+      });
+      h += '</ul></article>';
+    }
+    root.innerHTML = h;
+  })
+  .catch(() => { root.innerHTML = '<p class="note">Couldn\'t load the stats from data/progress.json right now. Please try again later.</p>'; });
+</script>
+<script type="module">
+import { particleField } from './assets/particles.js';
+particleField(document.getElementById('scene'), 'chevrons');
+</script>
 </body>
 </html>
