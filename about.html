@@ -12,8 +12,6 @@
 <style>
 main { display:flex; align-items:center; }
 .intro { max-width:640px; padding:32px 0 56px; }
-.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
-.intro h1 em { font-style:normal; color:var(--red); }
 .role { color:var(--muted); margin:18px 0 30px; }
 .bio p { color:#a7a7b0; font-size:17px; line-height:1.7; max-width:580px; }
 .bio p + p { margin-top:16px; }
@@ -25,7 +23,6 @@ main { display:flex; align-items:center; }
 .facts span { display:block; margin-top:6px; color:var(--muted); font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
 @media (max-width:860px) {
   .intro { padding:calc(var(--banner) - 64px) 0 36px; }
-  .intro h1 { font-size:clamp(44px,14vw,64px); }
   .role { margin:14px 0 22px; }
   .bio p { font-size:16px; }
   .facts { grid-template-columns:1fr 1fr; margin:28px 0 24px; }
@@ -44,8 +41,8 @@ main { display:flex; align-items:center; }
 
 <main>
   <section class="intro">
-    <p class="tag mono">01 / whoami</p>
-    <h1>Tanathorn<em>.</em></h1>
+    <p class="crumb"><b>01</b>~/whoami <span>$ cat about.txt</span></p>
+    <h1>Tanathorn</h1>
     <p class="role mono">Penetration tester in training<span class="wide-only"> · offensive security</span></p>
 
     <!-- EDIT: your bio -->

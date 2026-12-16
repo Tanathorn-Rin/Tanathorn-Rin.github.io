@@ -11,8 +11,6 @@
 <link rel="stylesheet" href="assets/site.css">
 <style>
 .intro { max-width:720px; padding:32px 0 56px; }
-.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
-.intro h1 em { font-style:normal; color:var(--red); }
 .sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
 .count { color:var(--muted); margin-bottom:26px; }
 .count b { color:var(--white); font-weight:500; }
@@ -48,7 +46,6 @@
 
 @media (max-width:860px) {
   .intro { padding:calc(var(--banner) - 64px) 0 36px; }
-  .intro h1 { font-size:clamp(44px,14vw,64px); }
   .sub { font-size:16px; }
   .cats { grid-template-columns:1fr; }
   .cat { padding:18px; }
@@ -67,8 +64,8 @@
 
 <main>
   <section class="intro">
-    <p class="tag mono">05 / arsenal</p>
-    <h1>Arsenal<em>.</em></h1>
+    <p class="crumb"><b>05</b>~/arsenal <span>$ ls tools/</span></p>
+    <h1>Arsenal</h1>
     <p class="sub">Tools &amp; tech.</p>
     <p class="count mono" id="count"></p>
     <ul class="legend" aria-label="Skill levels">

@@ -11,8 +11,6 @@
 <link rel="stylesheet" href="assets/site.css">
 <style>
 .intro { max-width:680px; padding:32px 0 56px; }
-.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
-.intro h1 em { font-style:normal; color:var(--red); }
 .sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
 .scope { color:var(--muted); margin-bottom:8px; }
 .count { color:var(--muted); margin-bottom:34px; }
@@ -53,7 +51,6 @@
 
 @media (max-width:860px) {
   .intro { padding:calc(var(--banner) - 64px) 0 36px; }
-  .intro h1 { font-size:clamp(44px,14vw,64px); }
   .sub { font-size:16px; }
   .count { margin-bottom:26px; }
   .board { grid-template-columns:1fr; }
@@ -75,8 +72,8 @@
 
 <main>
   <section class="intro">
-    <p class="tag mono">03 / learning</p>
-    <h1>Learning<em>.</em></h1>
+    <p class="crumb"><b>03</b>~/learning <span>$ cat progress.log</span></p>
+    <h1>Learning</h1>
     <p class="sub">What I'm studying, and how far along I am.</p>
     <p class="scope mono">HTB Academy · CJCA + CWES + CPTS · CDSA + COAE</p>
     <p class="count mono" id="count"></p>

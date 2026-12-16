@@ -11,8 +11,6 @@
 <link rel="stylesheet" href="assets/site.css">
 <style>
 .intro { max-width:700px; padding:32px 0 56px; }
-.intro h1 { font-weight:800; font-size:clamp(46px,7vw,104px); line-height:.9; letter-spacing:-.05em; text-transform:uppercase; }
-.intro h1 em { font-style:normal; color:var(--red); }
 .sub { color:#a7a7b0; font-size:17px; margin:18px 0 8px; }
 .count { color:var(--muted); margin-bottom:34px; }
 .count b { color:var(--white); font-weight:500; }
@@ -44,7 +42,6 @@
 
 @media (max-width:860px) {
   .intro { padding:calc(var(--banner) - 64px) 0 36px; }
-  .intro h1 { font-size:clamp(44px,14vw,64px); }
   .sub { font-size:16px; }
   .count { margin-bottom:26px; }
   .step { padding-left:30px; }
@@ -66,8 +63,8 @@
 
 <main>
   <section class="intro">
-    <p class="tag mono">06 / roadmap</p>
-    <h1>Roadmap<em>.</em></h1>
+    <p class="crumb"><b>06</b>~/roadmap <span>$ cat goals.md</span></p>
+    <h1>Roadmap</h1>
     <p class="sub">Certifications &amp; goals.</p>
     <p class="count mono" id="count"></p>
 
