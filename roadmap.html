@@ -20,18 +20,22 @@
 .step { position:relative; padding:0 0 14px 38px; }
 .step::before { content:''; position:absolute; left:7px; top:36px; bottom:-20px; width:2px; background:rgba(242,242,242,.55); }
 .step:last-child::before { display:none; }
+.steps { --yellow:#ffb000; } /* "path complete, exam next" accent, the amber the old site used */
+.step:has(+ .studied)::before { background:var(--yellow); }
 .step:has(+ .active)::before { background:var(--red); }
 .step:has(+ .planned)::before { width:1px; left:7.5px; background:repeating-linear-gradient(to bottom, var(--muted) 0 4px, transparent 4px 9px); }
 .node { position:absolute; left:0; top:20px; width:16px; height:16px; border-radius:50%; border:2px solid var(--white); background:var(--bg); }
 .done .node { background:var(--white); }
-.studied .node { background:linear-gradient(90deg, var(--white) 50%, var(--bg) 50%); }
+.studied .node { border-color:var(--yellow); background:linear-gradient(90deg, var(--yellow) 50%, var(--bg) 50%); } /* half-filled: path done, exam still to come */
 .active .node { border-color:var(--red); background:var(--red); box-shadow:0 0 12px var(--red); animation:pulse 1.6s infinite; }
 .planned .node { border-color:var(--muted); border-style:dashed; }
 .card { padding:18px 22px; border:1px solid var(--line); background:rgba(10,10,13,.84); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
 .active .card { border-left:2px solid var(--red); }
+.studied .card { border-left:2px solid var(--yellow); }
 .planned .card { border-style:dashed; }
 .state { color:var(--muted); margin-bottom:8px; }
-.done .state, .studied .state { color:var(--white); }
+.done .state { color:var(--white); }
+.studied .state { color:var(--yellow); }
 .active .state { color:var(--red); }
 .step h2 { font-size:20px; font-weight:700; letter-spacing:-.015em; line-height:1.3; }
 .step h2 + p { color:#a7a7b0; font-size:15px; line-height:1.65; margin-top:6px; }
